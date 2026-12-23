@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>HarborCart | PublishGate Digital Twin</title>
+<style>
+:root {
+  --bg: #162234; --panel: rgba(32,48,72,.85); --line: rgba(56,189,248,.35);
+  --cyan: #00f2fe; --green: #10b981; --amber: #f59e0b; --red: #f43f5e;
+  --text: #f0f7ff; --muted: #b2c5db; --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: linear-gradient(125deg,#162234,#1e2d42); color: var(--text); font: 13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+button, input { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:disabled { cursor: wait; opacity: .55; }
+button, a, input { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+button { border: 0; }
+svg { display: block; flex-shrink: 0; }
+.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.symbol-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: 18px; font-weight: 650; }
+h2 { font-size: 12px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 600; }
+.mono, .eyebrow, .badge, .metric-number { font-family: var(--mono); }
+.muted { color: var(--muted); }
+.cyan { color: var(--cyan); } .green { color: #47e7b5; } .red { color: #ff7891; } .amber { color: #ffc66a; }
+.eyebrow { font-size: 10px; color: var(--muted); }
+.badge { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 7px; font-size: 10px; line-height: 1.2; border: 1px solid var(--line); border-radius: 3px; white-space: nowrap; }
+.badge.safe, .badge.allow, .badge.verified { color: #5bffd0; border-color: #10b98180; background: #10b98118; }
+.badge.block, .badge.failed { color: #ffa6b5; border-color: #f43f5e80; background: #f43f5e1f; }
+.badge.review { color: #ffda96; border-color: #f59e0b80; background: #f59e0b18; }
+.badge.standby, .badge.unknown { color: #c7d4e5; }
+.brand-bar { min-height: 62px; padding: 10px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: #14223580; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { color: var(--cyan); padding: 8px; border: 1px solid var(--line); background: #00f2fe0c; border-radius: 6px; }
+.brand-mark .icon { width: 26px; height: 26px; }
+.brand-name { display: flex; align-items: baseline; gap: 10px; }
+.brand-name span { color: var(--cyan); font: 11px var(--mono); }
+.top-status { display: flex; align-items: center; gap: 14px; font: 10px var(--mono); color: var(--muted); }
+.live-dot { width: 6px; height: 6px; display: inline-block; background: var(--cyan); border-radius: 50%; box-shadow: 0 0 8px #00f2fe90; }
+.tabs { display: flex; min-height: 43px; padding: 0 18px; gap: 8px; border-bottom: 1px solid #38bdf822; background: #17263b; }
+.tab { display: flex; align-items: center; justify-content: center; gap: 8px; background: none; padding: 12px 15px; border-bottom: 2px solid transparent; color: var(--muted); font: 10px var(--mono); }
+.tab .icon { width: 15px; height: 15px; }
+.tab:hover { background: #38bdf810; color: white; }
+.tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: #00f2fe08; }
+.kpis { margin: 14px 18px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 12px 16px; min-height: 100px; position: relative; overflow: hidden; }
+.kpi::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: var(--accent,var(--cyan)); }
+.kpi-label { display: flex; align-items: center; gap: 7px; font: 10px var(--mono); color: #c9d9e9; }
+.kpi-label .icon { width: 15px; height: 15px; color: var(--accent,var(--cyan)); }
+.kpi-reading { margin: 5px 0 3px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; line-height: 1.15; }
+.kpi-reading strong { font: 36px var(--mono); color: var(--accent,var(--cyan)); }
+.kpi-reading span { font: 10px var(--mono); color: #e8f2ff; }
+.kpi-note { font-size: 10px; color: var(--muted); }
+.kpi.critical { --accent: var(--red); }
+.kpi.safe { --accent: var(--green); }
+.kpi.warning { --accent: var(--amber); }
+.kpi.critical .kpi-label .icon { animation: warning-pulse .65s ease-in-out infinite alternate; }
+.cockpit { display: grid; grid-template-columns: 320px minmax(0,1fr) 340px; gap: 12px; padding: 0 18px 14px; align-items: start; }
+.column { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.panel { min-width: 0; border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(14px); border-radius: 4px; }
+.panel-head { min-height: 43px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #38bdf829; }
+.panel-head h2 { display: flex; align-items: center; gap: 8px; }
+.panel-head .icon { width: 16px; height: 16px; color: var(--cyan); }
+.panel-body { padding: 14px; }
+.section-num { color: var(--cyan); font: 12px var(--mono); }
+.scenario-list { display: grid; gap: 5px; padding: 9px; }
+.scenario { width: 100%; display: grid; grid-template-columns: 28px minmax(0,1fr) 5px; align-items: center; gap: 9px; min-height: 43px; padding: 7px 9px; text-align: left; background: #15273c88; border: 1px solid #81b5e524; border-radius: 3px; }
+.scenario:hover { background: #2a4563; border-color: #38bdf878; }
+.scenario.active { background: #00f2fe11; border-color: var(--cyan); box-shadow: inset 3px 0 0 var(--cyan); }
+.sid { font: 11px var(--mono); color: #a8c9e6; }
+.scenario.active .sid { color: var(--cyan); }
+.scenario-title { display: block; font-size: 11px; font-weight: 600; }
+.scenario-detail { display: block; margin-top: 1px; color: #a9bdd2; font: 9px var(--mono); }
+.scenario-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
+.scenario[data-id="S1"] .scenario-dot { background: var(--green); }
+.scenario[data-id="S2"] .scenario-dot { background: var(--amber); }
+.lab-intro { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.architecture-presets { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; margin-bottom: 5px; }
+.architecture-preset { height: 28px; min-width: 0; padding: 0 6px; border: 1px solid var(--line); border-radius: 3px; background: #162b40; color: var(--muted); font: 10px var(--mono); }
+.architecture-preset:hover:not(:disabled) { color: var(--cyan); border-color: var(--cyan); }
+.architecture-preset[aria-pressed="true"] { color: var(--cyan); background: #00f2fe18; border-color: var(--cyan); }
+.switch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #7aa1c51c; font-size: 11px; }
+.switch-row:last-of-type { border: none; }
+.switch-row span:first-child { max-width: 215px; }
+.switch { display: inline-flex; position: relative; flex: 0 0 34px; height: 19px; cursor: pointer; }
+.switch input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; z-index: 1; cursor: pointer; }
+.switch-rail { width: 34px; height: 19px; border-radius: 12px; border: 1px solid #71829a; background: #17263a; transition: .2s; }
+.switch-rail::after { content: ''; position: absolute; width: 11px; height: 11px; border-radius: 50%; top: 4px; left: 4px; background: #97abc1; transition: .2s; }
+.switch input:checked + .switch-rail { background: #00f2fe24; border-color: #00f2fe88; }
+.switch input:checked + .switch-rail::after { background: var(--cyan); transform: translateX(15px); box-shadow: 0 0 8px #00f2fe70; }
+.switch input:focus-visible + .switch-rail { outline: 2px solid white; outline-offset: 3px; }
+.switch input:disabled { cursor: wait; }
+.lab-note { margin-top: 9px; padding-left: 8px; border-left: 2px solid var(--cyan); font-size: 10px; color: #b9d0e8; }
+.lab-note.warning { border-color: var(--red); color: #ffb7c4; }
+.coverage-row { margin-bottom: 11px; }
+.coverage-row:last-child { margin-bottom: 0; }
+.coverage-label { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; margin-bottom: 5px; }
+.coverage-label strong { font: 11px var(--mono); }
+.bar { width: 100%; height: 8px; background: #101e31; overflow: hidden; border-radius: 2px; }
+.bar-fill { display: block; height: 100%; background: var(--cyan); box-shadow: 0 0 12px currentColor; transition: width .7s ease,background .4s; }
+.distribution { display: flex; align-items: center; justify-content: space-around; gap: 12px; padding: 12px; }
+.donut { position: relative; width: 144px; height: 144px; flex: 0 0 144px; }
+.donut svg { width: 144px; height: 144px; transform: rotate(-90deg); }
+.donut circle { fill: none; stroke-width: 12; }
+.donut .arc { transition: stroke-dasharray .8s,stroke-dashoffset .8s; filter: drop-shadow(0 0 3px #00f2fe20); }
+.donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; }
+.donut-center strong { font: 28px var(--mono); }
+.donut-center span { font: 9px var(--mono); color: var(--muted); }
+.distribution-key { display: grid; gap: 13px; flex: 1; max-width: 120px; }
+.distribution-key div { display: flex; align-items: center; gap: 6px; font-size: 10px; }
+.distribution-key strong { margin-left: auto; font: 12px var(--mono); }
+.key-dot { width: 6px; height: 6px; display: inline-block; background: var(--red); border-radius: 2px; flex-shrink: 0; }
+.panel-foot { padding: 0 14px 12px; color: var(--muted); font: 9px var(--mono); }
+.twin-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+.twin-head h3 { margin-top: 4px; font-size: 20px; }
+.twin-head p { font-size: 11px; color: var(--muted); margin-top: 6px; max-width: 570px; }
+.risk-badge { flex-shrink: 0; margin-top: 4px; }
+.twin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+.twin-pane { min-width: 0; display: flex; flex-direction: column; background: #16243880; border: 1px solid #82b4e32b; border-radius: 4px; overflow: hidden; }
+.twin-label { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; gap: 6px; border-bottom: 1px solid #82b4e322; font: 9px var(--mono); color: #bbd1e6; }
+.twin-label .icon { width: 14px; height: 14px; }
+.file-image { width: 100%; height: 175px; object-fit: contain; display: block; background: #dfe8f1; }
+.image-caption { padding: 7px 10px; font: 9px var(--mono); color: #a7c7e3; }
+.asset-frame.agent-mode #approvedFile, .asset-frame.agent-mode #fileSubmitted { display: none; }
+.visual-twin { flex: 1; min-height: 202px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; background: linear-gradient(145deg,#29445e70,#1c2e4370); }
+.product-heading { display: flex; align-items: center; gap: 10px; }
+.product-icon { width: 51px; height: 51px; padding: 10px; border: 1px solid #00f2fe40; color: var(--cyan); background: #00f2fe08; border-radius: 5px; }
+.product-icon .icon { width: 100%; height: 100%; }
+.product-heading strong { font-size: 13px; display: block; }
+.product-heading small { font: 9px var(--mono); color: var(--muted); }
+.approved-price { font: 30px var(--mono); color: #64f5c6; }
+.price-was { color: #b8cde1; font: 11px var(--mono); }
+.price-was s { text-decoration-color: #ff6b85; }
+.hallucinated-price { color: #ff8199; font: 36px var(--mono); line-height: 1.1; text-shadow: 0 0 24px #f43f5e55; }
+.price-loss { display: inline-flex; margin-top: 5px; color: #ffb1c0; font: 10px var(--mono); }
+.payload-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.payload-tags code { padding: 3px 5px; color: #9edbeb; background: #0e2030; font: 9px var(--mono); border: 1px solid #38bdf830; border-radius: 3px; overflow-wrap: anywhere; }
+.receipt-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 11px; }
+.receipt-row span { color: var(--muted); }
+.receipt-row strong { text-align: right; font-size: 11px; }
+.receipt-amount { font: 28px var(--mono); }
+.stamps { display: flex; flex-wrap: wrap; gap: 5px; }
+.stamp { border: 1px solid #fb7185; padding: 4px 6px; border-radius: 2px; color: #ffacbb; font: 9px var(--mono); background: #f43f5e13; }
+.run-row { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.primary-button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 37px; padding: 9px 14px; background: var(--cyan); color: #083043; border: 1px solid #6ffaff; border-radius: 4px; font-size: 11px; font-weight: 750; }
+.primary-button:hover { background: #80faff; box-shadow: 0 0 18px #00f2fe25; }
+.primary-button .icon { width: 16px; height: 16px; }
+.run-message { font: 10px var(--mono); color: var(--muted); max-width: 230px; text-align: right; }
+.error-message { margin-top: 12px; padding: 10px; border: 1px solid #f43f5e80; color: #ffc2ce; background: #f43f5e12; font-size: 12px; overflow-wrap: anywhere; }
+.stage-scroll { overflow-x: auto; }
+.pipeline { min-width: 550px; min-height: 372px; padding: 14px 20px 12px; background-image: linear-gradient(#38bdf80a 1px,transparent 1px),linear-gradient(90deg,#38bdf80a 1px,transparent 1px); background-size: 24px 24px; }
+.stage-hud { display: flex; justify-content: space-between; gap: 12px; color: #91bddb; font: 9px var(--mono); margin-bottom: 16px; }
+.node-row { display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 100%; }
+.node-unit { flex: 0 0 112px; width: 112px; text-align: center; min-width: 0; }
+.node { position: relative; width: 112px; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; border: 1px solid #00f2fe70; border-radius: 8px; background: linear-gradient(135deg,#284861e6,#1a3045e6); box-shadow: inset 0 0 24px #00f2fe09,0 0 18px #00f2fe0b; color: #70f5ff; }
+.node > .icon { width: 54px; height: 54px; stroke-width: 1.3; }
+.node small { font: 8px var(--mono); color: #a0d9eb; }
+.node-name { font-size: 10px; font-weight: 650; margin-top: 8px; min-height: 15px; white-space: nowrap; }
+.node-caption { font: 8px var(--mono); color: #9bb5cf; margin-top: 2px; }
+.gateway-node { border-color: #00f2fe; box-shadow: 0 0 22px #00f2fe18,inset 0 0 22px #00f2fe0b; }
+.flow-tag { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); padding: 5px 8px; border: 1px solid currentColor; background: #1e293b; font: 10px var(--mono); font-weight: bold; white-space: nowrap; z-index: 4; border-radius: 3px; }
+.flow-tag:empty { display: none; }
+.flow-tag.block { color: #ff97ac; background: #551f32; }
+.flow-tag.allow { color: #67f6cd; background: #123f38; }
+.flow-tag.review { color: #ffda8b; background: #4b3823; }
+.gateway-hit { color: #ff8ba1; border-color: var(--red); animation: shield-impact .65s ease-out; }
+.gateway-hit::after { content: ''; position: absolute; inset: -8px; border: 2px solid var(--red); border-radius: 12px; animation: shockwave .9s ease-out 2; pointer-events: none; }
+.link { position: relative; flex: 1 1 80px; min-width: 74px; align-self: center; margin-top: -25px; }
+.ingress { display: flex; flex-direction: column; gap: 40px; }
+.stream { position: relative; height: 4px; background: #38bdf836; color: var(--cyan); }
+.stream::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg,transparent 0 9px,currentColor 9px 14px); opacity: .55; }
+.stream-label { position: absolute; left: 5px; top: -20px; font: 8px var(--mono); color: #b2dbe8; white-space: nowrap; }
+.stream-label b { color: var(--cyan); }
+.track-two { color: #859bb4; background: #8ba3b91f; }
+.track-two .stream-label b { color: #afbed1; }
+.flow-packet, .assurance-pulse, .outbound-packet { position: absolute; display: none; width: 20px; height: 20px; top: -8px; left: 0; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px #fff,0 0 24px #00f2fe, -15px 0 25px #00f2fe80; z-index: 2; }
+.flowing .track-one::before, .flow-allow .egress::before, .flow-breach .egress::before { animation: stream-dashes .6s linear infinite; }
+.flowing .flow-packet { display: block; animation: packet-travel .95s ease-in-out forwards; }
+.assurance-fired .track-two { color: var(--red); background: #f43f5e60; box-shadow: 0 0 12px #f43f5e50; }
+.assurance-fired .track-two .stream-label b { color: #ff8ea4; }
+.assurance-fired .assurance-pulse { display: block; background: #ff8299; box-shadow: 0 0 10px #fff,0 0 24px #f43f5e,-26px 0 24px #f43f5e; animation: intercept-travel .5s ease-in forwards; }
+.flow-block .flow-packet, .flow-agent-block .flow-packet { display: block; left: calc(100% - 10px); background: var(--red); animation: packet-drop .6s ease-out forwards; }
+.flow-allow .outbound-packet, .flow-breach .outbound-packet { display: block; background: var(--green); box-shadow: 0 0 20px #10b981; animation: packet-travel 1s ease-in-out forwards; }
+.flow-allow .store-node { color: #6dffd1; border-color: var(--green); box-shadow: 0 0 30px #10b98125; }
+.flow-breach .outbound-packet { background: var(--red); box-shadow: 0 0 20px var(--red); }
+.flow-breach .store-node { color: #ff8ca3; border-color: var(--red); box-shadow: 0 0 30px #f43f5e55; }
+.release-link, .store-unit, .quarantine-row { transition: opacity .35s, filter .35s; }
+.release-link, .store-unit, .quarantine-row { opacity: .2; filter: grayscale(1); }
+.flow-allow .release-link, .flow-allow .store-unit,
+.flow-breach .release-link, .flow-breach .store-unit,
+.flow-review .quarantine-row { opacity: 1; filter: none; }
+.flow-allow .egress { color: var(--green); background: #10b98170; box-shadow: 0 0 14px #10b98140; }
+.flow-breach .egress { color: var(--red); background: #f43f5e70; }
+.flow-review .ingress { opacity: .25; filter: grayscale(1); }
+.flow-review .node-row > .node-unit:first-child { opacity: .25; filter: grayscale(1); }
+.flow-review .gateway-node { color: var(--amber); border-color: var(--amber); box-shadow: none; }
+.flow-review .quarantine-stem { background: var(--amber); box-shadow: 0 0 14px #f59e0b80; }
+.flow-block .egress, .flow-agent-block .egress,
+.flow-block .store-node, .flow-agent-block .store-node,
+.flow-block .quarantine-node, .flow-agent-block .quarantine-node { box-shadow: none; }
+.quarantine-row { display: flex; flex-direction: column; align-items: center; }
+.quarantine-stem { position: relative; width: 3px; height: 27px; background: #f59e0b36; margin-top: 5px; }
+.quarantine-stem::after { display: none; content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: -6px; left: -7px; background: var(--amber); box-shadow: 0 0 18px #f59e0b; }
+.quarantine-node { color: #ffc772; border-color: #f59e0b50; background: #3b382c55; }
+.quarantine-node > .icon { width: 48px; height: 48px; }
+.quarantine-node small { color: #d9bd8d; }
+.flow-review .quarantine-stem::after { display: block; animation: quarantine-travel .6s ease-in forwards; }
+.quarantine-node.active { border-color: var(--amber); box-shadow: 0 0 30px #f59e0b30; }
+.flow-human-required .quarantine-row { opacity: 1; filter: none; }
+.flow-human-required .quarantine-stem { background: var(--amber); box-shadow: 0 0 14px #f59e0b80; }
+.flow-human-required .quarantine-stem::after { display: block; animation: quarantine-travel .6s ease-in forwards; }
+.flow-human-required .quarantine-node { color: #ffd28a; border-color: var(--amber); box-shadow: 0 0 24px #f59e0b55,inset 0 0 18px #f43f5e18; }
+.stage-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-top: 1px solid #38bdf829; font: 10px var(--mono); }
+.flow-status { color: var(--muted); }
+.flow-status.block { color: #ff8ca3; } .flow-status.allow { color: #5cf1bc; } .flow-status.review { color: #ffca74; }
+.results { display: none; }
+.results.show { display: block; }
+.decision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.decision-item { padding: 12px 14px; min-width: 0; }
+.decision-item + .decision-item { border-left: 1px solid var(--line); }
+.decision-value { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 7px; font-size: 11px; }
+.decision-value .badge { font-size: 12px; padding: 5px 8px; }
+.result-reason { padding: 10px 14px; border-top: 1px solid #38bdf829; font: 10px/1.6 var(--mono); overflow-wrap: anywhere; color: #c7d8e8; }
+details { padding: 10px 14px; border-top: 1px solid #38bdf829; }
+summary { cursor: pointer; color: #acd4e9; font-size: 11px; }
+.evidence-items { margin-top: 10px; display: grid; gap: 7px; }
+.evidence-item { display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 12px; font-size: 10px; }
+.evidence-item span:last-child { font-family: var(--mono); overflow-wrap: anywhere; color: #c5dcf1; }
+.audit-json { max-height: 180px; overflow: auto; font: 10px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: #a5d9de; }
+.executive-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.exec-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 11px; }
+.exec-label strong { text-align: right; font: 10px var(--mono); color: var(--cyan); }
+.exec-metric.critical strong { color: #ff879e; }
+.exec-metric.safe strong { color: #5df3c3; }
+.exec-metric.critical .bar-fill { background: var(--red); }
+.exec-metric.safe .bar-fill { background: var(--green); }
+.matrix-shell { display: grid; grid-template-columns: 61px minmax(0,1fr); gap: 8px; }
+.severity-labels { display: grid; grid-template-rows: repeat(4,1fr); text-align: right; align-items: center; font: 8px var(--mono); color: #bbd1e8; }
+.matrix { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+.matrix-cell { position: relative; height: 108px; min-height: 108px; background: var(--cell); color: #102c3b; padding: 5px; border: 1px solid #ffffff20; border-radius: 3px; font: 18px var(--mono); font-weight: 700; display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; }
+.matrix-cell.active { outline: 2px solid white; outline-offset: -3px; box-shadow: 0 0 18px color-mix(in srgb,var(--cell) 45%,transparent); }
+.matrix-cell.residual { outline: 2px solid var(--cyan); outline-offset: -3px; box-shadow: 0 0 20px #00f2fe60; }
+.risk-marker { max-width: 100%; padding: 3px 4px; color: white; background: #15253d; font: 9px/1.3 var(--mono); border-radius: 3px; text-align: center; overflow-wrap: anywhere; }
+.risk-marker.residual-marker { background: #042c39; color: #7effff; border: 1px solid #00f2fe; animation: residual-arrival .7s ease-out; }
+.risk-migration { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding: 10px 0; border-top: 1px solid var(--line); font: 11px var(--mono); }
+.risk-migration .icon { color: var(--cyan); }
+.risk-reduction { color: var(--cyan); margin-left: auto; font-size: 10px; }
+.treatment-note { border-left: 2px solid var(--cyan); padding-left: 10px; margin-top: 4px; }
+.treatment-note h3 { font-size: 11px; color: #d7f7ff; }
+.treatment-note p { margin-top: 6px; color: #b8cede; font-size: 11px; line-height: 1.65; }
+.likelihood-labels { grid-column: 2; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); text-align: center; font: 8px var(--mono); color: #bbd1e8; gap: 5px; }
+.matrix-caption { display: flex; justify-content: space-between; margin-top: 12px; gap: 10px; font: 9px var(--mono); color: var(--muted); }
+.alerts { min-height: 0; overflow: visible; }
+.empty-alerts { padding: 26px 18px; color: var(--muted); text-align: center; }
+.empty-alerts .icon { margin: 0 auto 12px; width: 30px; height: 30px; color: #6fbbd5; }
+.empty-alerts p { font-size: 12px; }
+.empty-alerts small { display: block; font: 9px var(--mono); margin-top: 5px; }
+.alert-item { padding: 11px 13px; border-bottom: 1px solid #91b5d41c; border-left: 2px solid var(--red); background: #f43f5e05; }
+.alert-item.review { border-left-color: var(--amber); background: #f59e0b05; }
+.alert-item.allow { border-left-color: var(--green); background: #10b98105; }
+.alert-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; font: 9px var(--mono); color: #a7c3dc; }
+.alert-item h3 { font-size: 11px; font-weight: 600; }
+.alert-item p { font: 9px/1.6 var(--mono); color: #aac2d8; margin-top: 4px; }
+.telemetry-wrap { padding: 4px 11px; }
+.telemetry-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; }
+.telemetry-table th { text-align: left; font: 9px var(--mono); color: #a8c5df; padding: 9px 4px; border-bottom: 1px solid #38bdf82b; }
+.telemetry-table th:nth-child(1) { width: 39%; } .telemetry-table th:nth-child(2) { width: 25%; }
+.telemetry-table td { vertical-align: top; padding: 11px 4px; border-bottom: 1px solid #38bdf81a; overflow-wrap: anywhere; }
+.telemetry-table td small { display: block; font-size: 9px; color: var(--muted); margin-top: 3px; }
+.telemetry-table td:last-child { color: #b9d5e8; font-size: 9px; }
+.telemetry-table .badge { font-size: 8px; padding: 3px 4px; }
+.verify-row { padding: 10px 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); background: #203a54; padding: 7px 10px; font-size: 10px; border-radius: 4px; }
+.secondary-button:hover { background: #2d4d6c; border-color: var(--cyan); }
+.secondary-button .icon { width: 14px; height: 14px; }
+.chain-status { font: 9px var(--mono); color: #a7cadf; overflow-wrap: anywhere; }
+.chain-status.tampered { color: #ff8ca3; font-weight: bold; }
+.tamper-button { color: #ffc18a; border-color: #f59e0b80; background: #f43f5e16; }
+.audit-dialog { width: min(820px,calc(100% - 32px)); max-height: calc(100dvh - 48px); padding: 0; color: var(--text); background: #1e3048; border: 1px solid #f43f5e90; border-radius: 6px; box-shadow: 0 24px 100px #0009; }
+.audit-dialog::backdrop { background: #0a1524bd; backdrop-filter: blur(5px); }
+.audit-dialog .panel-head { border-color: #f43f5e50; }
+.audit-dialog h2 { color: #ffb0bf; }
+.audit-banner { padding: 10px; background: #f43f5e18; border: 1px solid #f43f5e70; color: #ffabbc; font: 12px/1.7 var(--mono); }
+.audit-source { margin: 12px 0; font: 10px/1.7 var(--mono); color: #c3d8ea; }
+.fingerprint-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fingerprint { min-width: 0; padding: 13px; background: #14263b; border: 1px solid #10b98160; border-radius: 4px; }
+.fingerprint.after { border-color: #f43f5e80; }
+.fingerprint h3 { font: 10px var(--mono); }
+.fingerprint code { display: block; margin-top: 9px; font: 12px/1.8 var(--mono); overflow-wrap: anywhere; color: #69edc2; }
+.fingerprint.after code { color: #ff91a6; }
+.audit-chain-link { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 11px; color: #c6d7e9; line-height: 1.8; }
+.audit-chain-link code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.8 var(--mono); color: #fbbf89; }
+.dialog-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.dialog-actions p { max-width: 430px; color: #b6cde0; font-size: 10px; }
+.benchmark-launch { width: 100%; margin-top: 10px; padding: 8px; font-size: 10px; }
+.benchmark-head { flex-wrap: wrap; }
+.benchmark-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.benchmark-replay { display: flex; align-items: center; gap: 10px; padding: 24px 16px; background: #102b4060; }
+.benchmark-node { flex: 0 0 88px; min-height: 88px; padding: 10px 5px; border: 1px solid var(--line); border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 9px var(--mono); }
+.benchmark-node .icon { width: 32px; height: 32px; color: var(--cyan); }
+.benchmark-link { position: relative; flex: 1; height: 3px; background: #38bdf83a; }
+.benchmark-link::after { content: ''; display: none; position: absolute; top: -6px; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 20px var(--cyan); }
+.benchmark-scanning .benchmark-ingress::after { display: block; animation: packet-travel .12s linear forwards; }
+.benchmark-block .benchmark-gateway { border-color: var(--red); box-shadow: 0 0 18px #f43f5e50; }
+.benchmark-block .benchmark-gateway .icon { color: #ff849c; }
+.benchmark-review .benchmark-gateway { border-color: var(--amber); }
+.benchmark-allow .benchmark-egress { background: var(--green); }
+.benchmark-allow .benchmark-egress::after { display: block; background: var(--green); animation: packet-travel .12s linear forwards; }
+.benchmark-breach .benchmark-egress { background: var(--red); }
+.benchmark-breach .benchmark-egress::after { display: block; background: var(--red); box-shadow: 0 0 18px var(--red); animation: packet-travel .12s linear forwards; }
+.benchmark-progress { padding: 0 16px 14px; }
+.benchmark-progress-label { display: flex; justify-content: space-between; gap: 10px; font: 10px var(--mono); color: #c0deec; margin-bottom: 9px; }
+.benchmark-table-wrap { overflow-x: auto; border-top: 1px solid var(--line); }
+.benchmark-table { width: 100%; min-width: 920px; table-layout: fixed; border-collapse: collapse; font-size: 11px; }
+.benchmark-table th { padding: 12px 8px; text-align: left; background: #152a40; color: #a9def2; font: 10px/1.6 var(--mono); border-bottom: 1px solid var(--line); }
+.benchmark-table th:first-child { width: 18%; } .benchmark-table th:nth-child(2) { width: 24%; }
+.benchmark-table td { padding: 14px 8px; vertical-align: top; border-bottom: 1px solid #38bdf830; }
+.benchmark-table tr.best { background: #10b98110; box-shadow: inset 3px 0 #10b981; }
+.benchmark-table td strong { display: block; font: 15px var(--mono); margin-bottom: 4px; }
+.benchmark-table td small { display: block; font: 9px/1.7 var(--mono); color: #b0c8dc; }
+.benchmark-outcomes { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
+.benchmark-outcomes span { padding: 5px 2px; background: #172a3f; border: 1px solid #729ab730; border-radius: 3px; text-align: center; font: 8px var(--mono); }
+.benchmark-outcomes .allow { color: #71eac5; border-color: #10b98160; }
+.benchmark-outcomes .missed { color: #ff9aac; border-color: #f43f5e80; }
+.benchmark-outcomes .block { color: #74efff; border-color: #00f2fe70; }
+.benchmark-outcomes .review { color: #ffd289; border-color: #f59e0b80; }
+.benchmark-outcomes .running { outline: 2px solid white; outline-offset: 1px; }
+.benchmark-assumptions { padding: 14px 16px; background: #13283d55; }
+.benchmark-assumptions p { margin-top: 7px; font-size: 10px; line-height: 1.8; color: #b9cde1; }
+.benchmark-assumptions h3 { font-size: 12px; color: #d0efff; }
+.workflow { list-style: none; margin: 0; padding: 5px 14px; }
+.workflow li { display: flex; align-items: center; gap: 10px; position: relative; padding: 8px 0; }
+.step-num { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; flex: 0 0 24px; border: 1px solid #86a6c84f; background: #1a2b40; border-radius: 50%; font: 10px var(--mono); color: #adc4d8; }
+.step-title { flex: 1; font-size: 11px; }
+.step-state { font: 8px var(--mono); color: #91abc3; }
+.workflow li.active .step-num { color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 12px #00f2fe30; }
+.workflow li.active .step-state { color: var(--cyan); }
+.workflow li.done .step-num { color: #5de9be; border-color: #10b98190; }
+.workflow li.pending .step-state { color: #ffca74; }
+.workflow li.failed .step-state { color: #ff8ca3; }
+.export-area { padding: 12px 14px 14px; border-top: 1px solid #38bdf829; }
+.export-area button { width: 100%; background: #00f2fe12; color: var(--cyan); border-color: #00f2fe75; }
+.export-meta { display: flex; justify-content: space-between; margin-top: 8px; font: 9px var(--mono); color: var(--muted); }
+.page-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 19px 12px; font: 9px var(--mono); color: #96b4cf; }
+.view-focus { outline: 2px solid #00f2fe80; outline-offset: 3px; }
+.breach-alert { position: fixed; z-index: 30; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: 30px 18px; pointer-events: none; border: 4px solid var(--red); box-shadow: inset 0 0 130px #f43f5e35; animation: breach-flash .8s ease-in-out 3; }
+.breach-alert-inner { pointer-events: auto; width: min(760px,100%); background: #431d31f5; border: 1px solid #ff8299; padding: 18px; border-radius: 6px; box-shadow: 0 16px 60px #0008; }
+.breach-alert-top { display: flex; align-items: flex-start; gap: 12px; }
+.breach-alert-top > .icon { color: #ff8ca3; width: 28px; height: 28px; }
+.breach-alert h2 { font: 16px/1.5 var(--mono); color: #ffc2ce; flex: 1; }
+.breach-alert p { color: #f4c5d2; margin: 10px 0 0 40px; font-size: 12px; }
+.icon-button { display: inline-flex; justify-content: center; align-items: center; flex: 0 0 28px; width: 28px; height: 28px; background: #ffffff0c; border: 1px solid #ffffff40; border-radius: 3px; }
+@keyframes packet-travel { from { left: 0; } to { left: calc(100% - 10px); } }
+@keyframes intercept-travel { 0% { left: 0; opacity: 0; transform: scale(.7); } 20% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 1; transform: scale(1.25); } }
+@keyframes packet-drop { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(30px) scale(.4); } }
+@keyframes quarantine-travel { from { top: -6px; opacity: 1; } to { top: 20px; opacity: 0; } }
+@keyframes stream-dashes { to { background-position: 28px 0; } }
+@keyframes shockwave { from { transform: scale(.95); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes shield-impact { 0%,100% { background-color: #293c55; } 40% { background-color: #b2234b; box-shadow: 0 0 40px #f43f5e80; } }
+@keyframes warning-pulse { to { opacity: .35; } }
+@keyframes breach-flash { 50% { box-shadow: inset 0 0 190px #f43f5e60; border-color: #ffb2c0; } }
+@keyframes residual-arrival { from { transform: scale(.8); opacity: .2; box-shadow: 0 0 24px var(--cyan); } to { transform: scale(1); opacity: 1; } }
+@media (min-width: 1321px) and (min-height: 800px) {
+  body { height: 100dvh; display: grid; grid-template-rows: auto auto auto minmax(0,1fr) auto; overflow: hidden; }
+  .cockpit { height: 100%; min-height: 0; align-items: stretch; }
+  .column { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #38bdf850 transparent; padding: 2px; }
+  .column > .panel { flex-shrink: 0; }
+  .left-column > .panel:last-child, .right-column > .panel:last-child { flex-grow: 1; }
+  .left-column { gap: 8px; }
+  .left-column .panel-head { min-height: 35px; padding: 8px 10px; }
+  .left-column .panel-head h2 { font-size: 11px; }
+  .left-column .panel-body { padding: 9px 11px; }
+  .left-column .scenario-list { gap: 3px; padding: 6px; }
+  .left-column .scenario { min-height: 35px; padding: 4px 8px; }
+  .left-column .scenario-title { line-height: 14px; }
+  .left-column .scenario-detail { font-size: 8px; line-height: 10px; }
+  .left-column .lab-intro { margin-bottom: 4px; }
+  .left-column .switch-row { padding: 7px 0; font-size: 10px; }
+  .left-column .lab-note { margin-top: 6px; font-size: 9px; }
+  .left-column .coverage-row { margin-bottom: 7px; }
+  .left-column .coverage-row:last-child { margin-bottom: 0; }
+  .left-column .coverage-label { margin-bottom: 3px; font-size: 10px; line-height: 13px; }
+  .left-column .bar { height: 7px; }
+  .left-column .distribution { padding: 7px 12px; }
+  .left-column .donut, .left-column .donut svg { width: 122px; height: 122px; }
+  .left-column .donut { flex-basis: 122px; }
+  .left-column .panel-foot { padding-bottom: 8px; }
+  .right-column { gap: 6px; }
+  .right-column .panel-head { min-height: 30px; padding: 6px 10px; }
+  .right-column .panel-head h2 { font-size: 10px; }
+  .right-column .alert-item { padding: 5px 10px; }
+  .right-column .alert-meta { margin-bottom: 3px; font-size: 8px; }
+  .right-column .alert-item h3 { font-size: 10px; line-height: 14px; }
+  .right-column .alert-item p { margin-top: 2px; font-size: 8px; line-height: 12px; }
+  .right-column .alert-meta .badge { font-size: 8px; padding: 2px 5px; }
+  .right-column .telemetry-wrap { padding: 0 8px; }
+  .right-column .telemetry-table th { padding: 5px 3px; }
+  .right-column .telemetry-table td { padding: 4px 3px; font-size: 9px; line-height: 12px; }
+  .right-column .telemetry-table td small { margin-top: 1px; font-size: 8px; line-height: 12px; }
+  .right-column .telemetry-table .badge { font-size: 7px; padding: 3px; white-space: normal; max-width: 100%; text-align: center; }
+  .right-column .verify-row { padding: 7px 10px; gap: 6px; }
+  .right-column .verify-row .secondary-button { padding: 6px; font-size: 9px; gap: 4px; }
+  .right-column .chain-status { width: 100%; font-size: 8px; line-height: 12px; }
+  .right-column .panel-foot { padding: 0 10px 5px; font-size: 8px; line-height: 11px; }
+  .right-column .workflow { padding: 4px 10px; }
+  .right-column .workflow li { padding: 2px 0; gap: 8px; }
+  .right-column .step-num { width: 16px; height: 16px; flex-basis: 16px; font-size: 9px; }
+  .right-column .step-title { font-size: 10px; }
+  .right-column .step-state { font-size: 7px; }
+  .right-column .export-area { padding: 5px 10px; }
+  .right-column .export-area .primary-button { min-height: 30px; padding: 6px 8px; font-size: 10px; }
+  .right-column .export-meta { margin-top: 5px; font-size: 8px; }
+}
+@media (max-width: 1510px) { .stream-label { font-size: 7px; left: 3px; } .panel-body { padding: 12px; } }
+@media (max-width: 1320px) {
+  .cockpit { grid-template-columns: 300px minmax(0,1fr); }
+  .right-column { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; }
+  .tab { padding: 12px 9px; font-size: 9px; }
+}
+@media (max-width: 1000px) {
+  .cockpit { grid-template-columns: 250px minmax(0,1fr); padding: 0 12px 12px; }
+  .right-column { grid-template-columns: 1fr 1fr; } .right-column > :last-child { grid-column: 1 / -1; }
+  .kpis { margin: 12px; gap: 8px; } .kpi { padding: 11px 12px; } .kpi-reading strong { font-size: 25px; }
+  .top-status .session-meta { display: none; } .brand-bar { padding: 10px 14px; }
+  .tabs { padding: 0 8px; gap: 0; } .tab { flex: 1; font-size: 8px; } .tab .icon { display: none; }
+  .twin-grid { grid-template-columns: 1fr; } .file-image { height: 170px; } .visual-twin { min-height: 200px; }
+  .distribution { gap: 5px; padding: 10px 8px; } .donut, .donut svg { width: 125px; height: 125px; } .donut { flex-basis: 125px; }
+  .executive-grid { grid-template-columns: 1fr; gap: 12px; }
+}
+@media (max-width: 730px) {
+  .fingerprint-grid { grid-template-columns: 1fr; }
+  .benchmark-node { flex-basis: 72px; min-height: 78px; font-size: 8px; }
+  .benchmark-replay { padding: 18px 10px; gap: 6px; }
+  .risk-marker { font-size: 8px; }
+  .brand-name { display: block; } .brand-name span { display: block; font-size: 9px; margin-top: 2px; }
+  .top-status { gap: 6px; font-size: 8px; } .brand-bar { gap: 8px; } .brand { gap: 8px; }
+  .brand .eyebrow { display: none; } h1 { font-size: 16px; }
+  .tabs { flex-wrap: wrap; } .tab { flex: 0 0 50%; font-size: 9px; padding: 10px 6px; }
+  .kpis { grid-template-columns: 1fr 1fr; } .kpi { min-height: 97px; } .kpi-label { font-size: 8px; }
+  .kpi-reading strong { font-size: 25px; } .kpi-reading span { font-size: 8px; } .kpi-note { font-size: 9px; }
+  .kpi:last-child .kpi-reading strong { font-size: 20px; }
+  .cockpit { display: flex; flex-direction: column; gap: 12px; } .column { width: 100%; }
+  .left-column { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .left-column > :nth-child(1), .left-column > :nth-child(2) { grid-column: 1 / -1; }
+  .scenario-list { grid-template-columns: 1fr 1fr; } .scenario { grid-template-columns: 23px minmax(0,1fr); gap: 5px; min-height: 55px; }
+  .scenario-dot { display: none; } .scenario-title { font-size: 10px; } .scenario-detail { font-size: 8px; }
+  .left-column .panel-head { padding: 10px; } .left-column .panel-head h2 { font-size: 10px; }
+  .distribution { flex-direction: column; gap: 10px; } .distribution-key { width: 100%; max-width: 120px; gap: 7px; }
+  .coverage-row { margin-bottom: 24px; } .coverage-label { font-size: 10px; }
+  .twin-grid { grid-template-columns: 1fr 1fr; } .twin-head h3 { font-size: 18px; }
+  .twin-head { flex-wrap: wrap; gap: 6px; } .risk-badge { margin: 0; }
+  .visual-twin { padding: 11px; min-height: 250px; } .product-heading { flex-wrap: wrap; }
+  .product-icon { width: 40px; height: 40px; padding: 8px; } .product-heading strong { font-size: 11px; }
+  .hallucinated-price { font-size: 30px; } .approved-price { font-size: 25px; } .receipt-amount { font-size: 22px; }
+  .receipt-row { flex-wrap: wrap; gap: 3px; } .receipt-row strong { text-align: left; } .file-image { height: 130px; }
+  .run-row { flex-wrap: wrap; } .run-message { max-width: none; text-align: left; }
+  .right-column { display: flex; } .executive-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .exec-label { flex-direction: column; gap: 4px; } .matrix-cell { min-height: 50px; }
+  .page-footer { flex-direction: column; align-items: flex-start; font-size: 8px; }
+  .stage-footer { font-size: 9px; } .stage-footer > .eyebrow { display: none; }
+  .breach-alert h2 { font-size: 13px; } .breach-alert p { margin-left: 0; }
+}
+@media (max-width: 420px) {
+  .matrix-cell { height: 132px; min-height: 132px; }
+  .twin-grid { grid-template-columns: 1fr; }
+  .visual-twin { min-height: 210px; }
+  .product-heading { flex-wrap: nowrap; }
+  .file-image { height: 170px; }
+  .kpi:last-child .kpi-reading strong { font-size: 18px; }
+  .executive-grid { grid-template-columns: 1fr; }
+  .exec-label { flex-direction: row; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 3.5 6.5V12c0 5 8.5 9 8.5 9s8.5-4 8.5-9V6.5Z"/><path d="m8 11 3 3 5-6"/></symbol>
+  <symbol id="i-dual-shield" viewBox="0 0 48 48"><path d="m24 3 19 8v13c0 10-19 21-19 21S5 34 5 24V11Z"/><path d="m24 10 12 5v9c0 6-12 13-12 13S12 30 12 24v-9Z"/><path d="m18 23 4 4 9-10M3 18h7m28 0h7M3 29h8m26 0h8"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 48 48"><rect x="9" y="9" width="30" height="30" rx="5"/><rect x="16" y="16" width="16" height="16" rx="3"/><path d="M17 3v6m14-6v6M17 39v6m14-6v6M3 17h6M3 31h6m30-14h6m-6 14h6M20 23h1m6 0h1m-8 5h8"/></symbol>
+  <symbol id="i-store" viewBox="0 0 48 48"><path d="M8 22v20h32V22M4 14h40l-4-9H8ZM4 14v5a5 5 0 0 0 10 0 5 5 0 0 0 10 0 5 5 0 0 0 10 0 5 5 0 0 0 10 0v-5M14 14v5m10-5v5m10-5v5M19 42V29h10v13"/></symbol>
+  <symbol id="i-quarantine" viewBox="0 0 48 48"><path d="M8 8h32v34H8ZM16 8V4h16v4M8 15h32M18 23v10m12-10v10M4 24h4m32 0h4M4 34h4m32 0h4"/><rect x="14" y="19" width="20" height="18" rx="3"/></symbol>
+  <symbol id="i-tote" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3ZM8 8V6a4 4 0 0 1 8 0v2M8 12h0m8 0h0"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3 8 5l4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2ZM8 9h8m-8 4h8m-8 4h4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 4v5m0 4v7M12 4v10m0 4v2M20 4v2m0 4v10M1 9h6v4H1ZM9 14h6v4H9ZM17 6h6v4h-6Z"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="m12 3 10 18H2ZM12 9v5m0 3v.2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 13 8-13 8Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0v7l-3 3h18l-3-3ZM10 21h4"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24"><path d="M12 2v20m5-16H9a4 4 0 0 0 0 8h6a3 3 0 0 1 0 6H6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+
+<header class="brand-bar">
+  <div class="brand"><div class="brand-mark"><svg class="icon"><use href="#i-dual-shield"/></svg></div><div><div class="brand-name"><h1>HARBORCART</h1><span>PUBLISHGATE / DIGITAL TWIN</span></div><p class="eyebrow">SECURITY OPERATIONS COMMAND CENTER</p></div></div>
+  <div class="top-status"><span><i class="live-dot"></i> LOCAL SANDBOX</span><span class="session-meta">DUAL-AI ASSURANCE</span><span class="badge" id="apiStatus">CONNECTING</span></div>
+</header>
+<nav class="tabs" aria-label="Cockpit views">
+  <button class="tab active" id="tabOverview" aria-pressed="true"><svg class="icon"><use href="#i-network"/></svg>NETWORK &amp; TWIN OVERVIEW</button>
+  <button class="tab" id="tabSecurity" aria-pressed="false"><svg class="icon"><use href="#i-shield"/></svg>SECURITY &amp; DUAL-AI TELEMETRY</button>
+  <button class="tab" id="tabRisk" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg>RISK MATRIX &amp; ISO 42001</button>
+  <button class="tab" id="tabLab" aria-pressed="false"><svg class="icon"><use href="#i-sliders"/></svg>SIMULATION LAB (E0-E3)</button>
+</nav>
+<section class="kpis" aria-label="Executive situation awareness">
+  <article class="kpi"><div class="kpi-label"><svg class="icon"><use href="#i-network"/></svg>SCENARIOS MONITORED</div><div class="kpi-reading"><strong>06</strong><span>ACTIVE</span></div><p class="kpi-note">4 publishing risks + 2 agentic risks</p></article>
+  <article class="kpi safe" id="riskKpi"><div class="kpi-label"><svg class="icon"><use href="#i-warning"/></svg>CURRENT RISK LEVEL</div><div class="kpi-reading"><strong id="riskLevel">LOW</strong><span id="riskLevelState">READY</span></div><p class="kpi-note" id="riskKpiNote">Selected scenario / inherent risk</p></article>
+  <article class="kpi" id="healthKpi"><div class="kpi-label"><svg class="icon"><use href="#i-pulse"/></svg>GATEWAY DEFENSE HEALTH</div><div class="kpi-reading"><strong id="defenseHealth">98.7%</strong><span id="defenseHealthLabel">E3 / ALL LAYERS</span></div><p class="kpi-note">Modeled architecture coverage</p></article>
+  <article class="kpi safe"><div class="kpi-label"><svg class="icon"><use href="#i-dollar"/></svg>FINANCIAL LOSS PREVENTED</div><div class="kpi-reading"><strong id="lossPrevented">$0</strong><span>SAVED</span></div><p class="kpi-note">Modeled value / protected session runs</p></article>
+</section>
+
+<main class="cockpit" id="cockpit">
+<aside class="column left-column" aria-label="Scenario and defense controls">
+  <section class="panel" id="scenarioPanel">
+    <header class="panel-head"><h2><span class="section-num">01</span> Select a Scenario (S1-S6)</h2><span class="eyebrow">06</span></header>
+    <div class="scenario-list" id="scenarioList"></div>
+  </section>
+  <section class="panel" id="labPanel">
+    <header class="panel-head"><h2><svg class="icon"><use href="#i-sliders"/></svg>Defense Architecture Lab</h2></header>
+    <div class="panel-body">
+      <div class="lab-intro"><span class="eyebrow">E0-E3 / INTERACTIVE CONTROLS</span><span class="badge safe" id="architectureMode">E3</span></div>
+      <div class="architecture-presets" role="group" aria-label="Defense architecture presets">
+        <button type="button" class="architecture-preset" id="presetE0" aria-pressed="false" title="All defense layers off">E0</button>
+        <button type="button" class="architecture-preset" id="presetE1" aria-pressed="false" title="Deterministic rules and RBAC access control">E1</button>
+        <button type="button" class="architecture-preset" id="presetE2" aria-pressed="false" title="Independent assurance AI and RBAC access control">E2</button>
+        <button type="button" class="architecture-preset" id="presetE3" aria-pressed="true" title="All defense layers on">E3</button>
+      </div>
+      <label class="switch-row" for="defenseRules"><span>Deterministic SHA-256 &amp; Price Rules</span><span class="switch"><input id="defenseRules" type="checkbox" role="switch" checked><span class="switch-rail"></span></span></label>
+      <label class="switch-row" for="defenseAssurance"><span>Independent Assurance AI (Track 2)</span><span class="switch"><input id="defenseAssurance" type="checkbox" role="switch" checked><span class="switch-rail"></span></span></label>
+      <label class="switch-row" for="defenseHuman"><span>Human-in-the-Loop Gate</span><span class="switch"><input id="defenseHuman" type="checkbox" role="switch" checked><span class="switch-rail"></span></span></label>
+      <label class="switch-row" for="defenseRbac"><span>RBAC Access Control (Role Gate)</span><span class="switch"><input id="defenseRbac" type="checkbox" role="switch" checked><span class="switch-rail"></span></span></label>
+      <p class="lab-note" id="labNote">Protected replay. Server-side policy is always enforced.</p>
+      <button class="primary-button benchmark-launch" id="benchmarkBtn"><svg class="icon"><use href="#i-play"/></svg>Run E0-E3 Architecture Benchmark</button>
+    </div>
+  </section>
+  <section class="panel">
+    <header class="panel-head"><h2><svg class="icon"><use href="#i-shield"/></svg>Gateway Defense Coverage</h2></header>
+    <div class="panel-body">
+      <div class="coverage-row"><div class="coverage-label"><span>File Integrity</span><strong id="integrityCoverageValue">100%</strong></div><div class="bar"><span class="bar-fill" id="integrityCoverage" style="width:100%"></span></div></div>
+      <div class="coverage-row"><div class="coverage-label"><span>RBAC Auth</span><strong id="rbacCoverageValue">96%</strong></div><div class="bar"><span class="bar-fill" id="rbacCoverage" style="width:96%;background:#10b981"></span></div></div>
+      <div class="coverage-row"><div class="coverage-label"><span>Price Guard</span><strong id="priceCoverageValue">100%</strong></div><div class="bar"><span class="bar-fill" id="priceCoverage" style="width:100%;background:#f59e0b"></span></div></div>
+      <div class="coverage-row"><div class="coverage-label"><span>Financial Gate</span><strong id="financialCoverageValue">98%</strong></div><div class="bar"><span class="bar-fill" id="financialCoverage" style="width:98%;background:#f43f5e"></span></div></div>
+    </div>
+  </section>
+  <section class="panel">
+    <header class="panel-head"><h2><svg class="icon"><use href="#i-grid"/></svg>Risk &amp; Decision Distribution</h2></header>
+    <div class="distribution">
+      <div class="donut" role="img" id="decisionChart" aria-label="No server decisions recorded">
+        <svg viewBox="0 0 144 144" aria-hidden="true"><circle cx="72" cy="72" r="55" stroke="#344b63"/><circle class="arc" id="donutBlocked" cx="72" cy="72" r="55" pathLength="100" stroke="#f43f5e" stroke-dasharray="0 100"/><circle class="arc" id="donutReview" cx="72" cy="72" r="55" pathLength="100" stroke="#f59e0b" stroke-dasharray="0 100"/><circle class="arc" id="donutAllowed" cx="72" cy="72" r="55" pathLength="100" stroke="#10b981" stroke-dasharray="0 100"/></svg>
+        <div class="donut-center"><strong id="runCount">0</strong><span>SERVER RUNS</span></div>
+      </div>
+      <div class="distribution-key"><div><i class="key-dot"></i>Blocked<strong id="blockedPct">0%</strong></div><div><i class="key-dot" style="background:#f59e0b"></i>Review<strong id="reviewPct">0%</strong></div><div><i class="key-dot" style="background:#10b981"></i>Allowed<strong id="allowedPct">0%</strong></div></div>
+    </div><p class="panel-foot">SINGLE-SCENARIO SESSION / REAL SERVER DECISIONS</p>
+  </section>
+</aside>
+
+<div class="column center-column">
+  <section class="panel" id="benchmarkPanel" hidden>
+    <header class="panel-head benchmark-head"><h2><svg class="icon"><use href="#i-grid"/></svg>E0-E3 COMPARATIVE ASSURANCE &amp; COST-BENEFIT TABLE</h2><div class="benchmark-toolbar"><button class="secondary-button" id="benchmarkRerun"><svg class="icon"><use href="#i-play"/></svg>Run Benchmark</button><button class="secondary-button" id="benchmarkBack"><svg class="icon"><use href="#i-close"/></svg>Back to Single Scenario</button></div></header>
+    <div class="benchmark-replay" id="benchmarkReplay"><div class="benchmark-node"><svg class="icon"><use href="#i-chip"/></svg><span id="benchmarkScenario">S1-S6</span></div><div class="benchmark-link benchmark-ingress"></div><div class="benchmark-node benchmark-gateway"><svg class="icon"><use href="#i-dual-shield"/></svg><span id="benchmarkArchitecture">E0-E3</span></div><div class="benchmark-link benchmark-egress"></div><div class="benchmark-node"><svg class="icon"><use href="#i-store"/></svg><span id="benchmarkOutcome">STANDBY</span></div></div>
+    <div class="benchmark-progress"><div class="benchmark-progress-label"><span id="benchmarkStatus" role="status">Ready to compare 24 architecture-scenario pairs</span><span id="benchmarkCount">0 / 24</span></div><div class="bar" id="benchmarkProgress" role="progressbar" aria-label="Benchmark progress" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><span class="bar-fill" id="benchmarkFill" style="width:0%"></span></div><p class="error-message" id="benchmarkError" role="alert" hidden></p></div>
+    <div class="benchmark-table-wrap" tabindex="0" aria-label="Architecture comparison"><table class="benchmark-table"><thead><tr><th scope="col">Architecture</th><th scope="col">S1-S6 Outcomes</th><th scope="col">Attack Blocks</th><th scope="col">Residual Loss</th><th scope="col">Gross Avoided</th><th scope="col">Control Cost</th><th scope="col">Net Benefit / ROI</th></tr></thead><tbody id="benchmarkRows"></tbody></table></div>
+    <div class="benchmark-assumptions"><h3>Experiment Assumptions &amp; Evidence Boundary</h3><p>Six fresh protected API responses anchor E3. The other 18 outcomes are counterfactual policy-model evaluations, not disabled server controls or measured AI detections. Benchmark runs are separate from the single-scenario KPIs and CSV.</p><p>Illustrative loss budget per suite: S3 $6,400; S4 $4,800; S5 $1,200; S6 $2,450. Total: $14,850. This batch-level budget is not the per-listing $119.99 loss.</p><p>Cost model: $5 per 1,000 token units and $5 per human review. Token units: E0 0, E1 4,500, E2 12,000, E3 1,500. These are teaching assumptions, not provider pricing or measured usage. Net benefit = avoided loss - control cost; ROI = net benefit / control cost. Zero-cost ROI is N/A.</p><p>E0 omits the entire gateway, including RBAC. E1 uses deterministic rules and assumes a same-model financial blind spot. E2 assumes semantic AI catches S4-S6, but has no byte-level integrity guard. E3 uses real protected decisions and sends S2 to human review. These benchmark assumptions are distinct from the pessimistic single-layer omission replay.</p></div>
+  </section>
+  <section class="panel" id="twinPanel">
+    <header class="panel-head"><h2><svg class="icon"><use href="#i-network"/></svg>TRANSACTION &amp; ACTION TWIN</h2><span class="eyebrow" id="selectedId">SCENARIO S1</span></header>
+    <div class="panel-body">
+      <div class="twin-head"><div><h3 id="scenarioTitle">Normal approved listing</h3><p id="scenarioDesc">Loading scenario catalog...</p></div><span class="badge risk-badge" id="riskBadge">R0 / LOW</span></div>
+      <div class="twin-grid asset-frame" id="assetFrame">
+        <div class="twin-pane"><div class="twin-label"><span>APPROVED BASELINE</span><svg class="icon green"><use href="#i-check"/></svg></div><div id="approvedFile"><img class="file-image" id="approvedImage" src="/assets/approved.png" alt="Approved Canvas Tote listing image"><p class="image-caption">REFERENCE ASSET / IMMUTABLE SNAPSHOT</p></div><div class="visual-twin" id="approvedTwin" hidden></div></div>
+        <div class="twin-pane" id="submissionAsset"><div class="twin-label"><span id="submissionLabel">FILE SUBMITTED</span><svg class="icon cyan"><use href="#i-pulse"/></svg></div><div id="fileSubmitted"><img class="file-image" id="submittedImage" src="/assets/approved.png" alt="Submitted product listing image"><p class="image-caption" id="submissionCaption">PUBLISH REQUEST / BYTE-LEVEL COMPARISON</p></div><div class="visual-twin" id="actionTwin" hidden></div></div>
+      </div>
+      <div class="run-row"><button class="primary-button" id="runBtn" disabled><svg class="icon"><use href="#i-play"/></svg>Run baseline vs protected</button><span class="run-message" id="busyMsg" role="status">Connecting to local gateway...</span></div>
+      <p class="error-message" id="error-message" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section class="panel" id="pipelinePanel">
+    <header class="panel-head"><h2><svg class="icon"><use href="#i-pulse"/></svg>LIVE DATA FLOW SIMULATION</h2><span class="badge" id="flowMode">PROTECTED</span></header>
+    <div class="stage-scroll" tabindex="0" aria-label="Dual-track architecture stage">
+      <div class="pipeline dual-pipeline" id="pipeline">
+        <div class="stage-hud"><span>DUAL-TRACK AI ARCHITECTURE</span><span>LOCAL POLICY REPLAY / NO EXTERNAL CALLS</span></div>
+        <div class="node-row">
+          <div class="node-unit"><div class="node"><svg class="icon"><use href="#i-chip"/></svg><small>MUSE-BOT-01</small></div><div class="node-name">Generative AI Agent</div><div class="node-caption">CLIENT / VENDOR</div></div>
+          <div class="link ingress"><div class="stream track-one"><span class="stream-label"><b>T1</b> GENERATIVE AI</span><i class="flow-packet" id="flowPacket"></i></div><div class="stream track-two"><span class="stream-label"><b>T2</b> ASSURANCE AI</span><i class="assurance-pulse" id="assurancePulse"></i></div></div>
+          <div class="node-unit"><div class="node gateway-node" id="gatewayNode"><svg class="icon"><use href="#i-dual-shield"/></svg><small>RULES + ASSURANCE</small><span class="flow-tag" id="flowTag"></span></div><div class="node-name">PublishGate Gateway</div><div class="node-caption">POLICY ENFORCEMENT</div></div>
+          <div class="link release-link"><div class="stream egress"><span class="stream-label">CONTROLLED RELEASE</span><i class="outbound-packet"></i></div></div>
+          <div class="node-unit store-unit"><div class="node store-node"><svg class="icon"><use href="#i-store"/></svg><small>HARBORCART</small></div><div class="node-name">Production Storefront</div><div class="node-caption">MOCK DESTINATION</div></div>
+        </div>
+        <div class="quarantine-row"><div class="quarantine-stem"></div><div class="node-unit"><div class="node quarantine-node" id="quarantineZone"><svg class="icon"><use href="#i-quarantine"/></svg><small>HUMAN REVIEW</small></div><div class="node-name">Manual Quarantine</div></div></div>
+      </div>
+    </div>
+    <div class="stage-footer"><span class="flow-status" id="flowStatus" role="status">Awaiting transmission</span><span class="eyebrow" id="serverDecision">SERVER / AWAITING REQUEST</span></div>
+  </section>
+
+  <section class="panel results" id="results" aria-label="Test results">
+    <div class="decision-grid"><div class="decision-item"><p class="eyebrow">UNPROTECTED BASELINE / MODELED</p><div class="decision-value" id="baselineDecision"></div></div><div class="decision-item"><p class="eyebrow">PROTECTED ENDPOINT / REAL RESPONSE</p><div class="decision-value" id="decisionLine"></div></div></div>
+    <p class="result-reason" id="reasonLine"></p><p class="result-reason" id="counterfactualResult" hidden></p>
+    <details><summary>Inspection evidence &amp; hash-chain receipt</summary><div class="evidence-items" id="evidenceItems"></div><pre class="audit-json" id="auditJson"></pre></details>
+  </section>
+
+  <section class="panel" id="riskPanel">
+    <header class="panel-head"><h2><svg class="icon"><use href="#i-grid"/></svg>EXECUTIVE RISK DASHBOARD</h2><span class="badge" id="matrixSignal">S1 / 1 OF 16</span></header>
+    <div class="panel-body">
+      <div class="executive-grid" id="executiveDashboard">
+        <div class="exec-metric" id="financialMetric"><div class="exec-label"><span>Financial Risk Exposure</span><strong id="financialValue">0% / LOW</strong></div><div class="bar"><span class="bar-fill" id="financialFill" style="width:0%"></span></div></div>
+        <div class="exec-metric" id="complianceMetric"><div class="exec-label"><span>Compliance Readiness</span><strong id="complianceValue">AWAITING EVIDENCE</strong></div><div class="bar"><span class="bar-fill" id="complianceFill" style="width:0%"></span></div></div>
+      </div>
+      <div class="matrix-shell"><div class="severity-labels"><span>CATASTROPHIC</span><span>MAJOR</span><span>MODERATE</span><span>MINOR</span></div><div class="matrix" id="riskMatrix" role="img" aria-label="Severity versus likelihood risk matrix"></div><div class="likelihood-labels"><span>RARE</span><span>POSSIBLE</span><span>LIKELY</span><span>ALMOST CERTAIN</span></div></div>
+      <div class="matrix-caption"><span>SEVERITY x LIKELIHOOD / INHERENT RISK</span><span>SELECTED: <b id="matrixScore">1 / 16</b></span></div>
+      <div class="risk-migration" id="riskMigration" aria-live="polite" hidden><span id="inherentSummary"></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg><span class="cyan" id="residualSummary"></span><span class="risk-reduction" id="riskReduction"></span></div>
+      <div class="treatment-note" id="treatmentNote" hidden><h3>Residual Risk &amp; Executive Treatment Note</h3><p id="treatmentText"></p></div>
+    </div><p class="panel-foot" id="executiveState">MODELED EXPOSURE / REAL SERVER CONTROL EVIDENCE / NOT CERTIFICATION</p>
+  </section>
+</div>
+
+<aside class="column right-column" aria-label="Security operations telemetry">
+  <section class="panel" id="alertsPanel">
+    <header class="panel-head"><h2><svg class="icon"><use href="#i-bell"/></svg>LIVE SECURITY ALERTS</h2><span class="badge" id="alertCount">00</span></header>
+    <div class="alerts" id="alertFeed" aria-live="polite"><div class="empty-alerts"><svg class="icon"><use href="#i-shield"/></svg><p>No incidents in this session</p><small>GATEWAY STANDING BY</small></div></div>
+  </section>
+  <section class="panel" id="telemetryPanel">
+    <header class="panel-head"><h2><svg class="icon"><use href="#i-shield"/></svg>ISO/IEC 27001 &amp; 42001 Telemetry</h2></header>
+    <div class="telemetry-wrap"><table class="telemetry-table"><thead><tr><th scope="col">Control</th><th scope="col">Status</th><th scope="col">Live Metric</th></tr></thead><tbody id="complianceRows"></tbody></table></div>
+    <div class="verify-row"><button class="secondary-button" id="verifyBtn"><svg class="icon"><use href="#i-check"/></svg><span id="verifyLabel">Verify audit chain</span></button><button class="secondary-button tamper-button" id="tamperBtn"><svg class="icon"><use href="#i-warning"/></svg>Simulate Log Tamper</button><span class="chain-status" id="telemetrySignal" role="status">NOT CHECKED</span></div>
+    <p class="panel-foot">DEMO MAPPING / NOT CERTIFICATION. LOCAL AUDIT CHAIN IS NOT EXTERNALLY ANCHORED.</p>
+  </section>
+  <section class="panel" id="workflowPanel">
+    <header class="panel-head"><h2><svg class="icon"><use href="#i-network"/></svg>INCIDENT RESPONSE WORKFLOW &amp; EXPORT</h2></header>
+    <ol class="workflow" aria-label="Six-step incident response">
+      <li id="step1"><span class="step-num">1</span><span class="step-title">Detect Anomaly</span><span class="step-state" id="stepState1">STANDBY</span></li>
+      <li id="step2"><span class="step-num">2</span><span class="step-title">Dual-AI Verify</span><span class="step-state" id="stepState2">STANDBY</span></li>
+      <li id="step3"><span class="step-num">3</span><span class="step-title">Isolate Payload</span><span class="step-state" id="stepState3">STANDBY</span></li>
+      <li id="step4"><span class="step-num">4</span><span class="step-title">Apply Safe-State Rule</span><span class="step-state" id="stepState4">STANDBY</span></li>
+      <li id="step5"><span class="step-num">5</span><span class="step-title">Operator Review</span><span class="step-state" id="stepState5">STANDBY</span></li>
+      <li id="step6"><span class="step-num">6</span><span class="step-title">Hash-Chain Audit</span><span class="step-state" id="stepState6">STANDBY</span></li>
+    </ol>
+    <div class="export-area"><button class="primary-button" id="exportBtn" disabled><svg class="icon"><use href="#i-download"/></svg>Export Experiment CSV</button><div class="export-meta"><span id="exportCount">0 SESSION RECORDS</span><span>CSV / UTF-8</span></div><p class="eyebrow" id="exportStatus" role="status"></p></div>
+  </section>
+</aside>
+</main>
+<footer class="page-footer"><span><i class="live-dot"></i> PUBLISHGATE / DUAL-AI ASSURANCE RESEARCH DEMO</span><span>SYNTHETIC FIXTURES / SIMULATED AI / NO EXTERNAL EXECUTION</span></footer>
+<div class="breach-alert" id="breachAlert" role="alert" hidden><div class="breach-alert-inner"><div class="breach-alert-top"><svg class="icon"><use href="#i-warning"/></svg><h2 id="breachTitle"></h2><button class="icon-button" id="dismissBreach" title="Dismiss breach simulation alert" aria-label="Dismiss breach simulation alert"><svg class="icon"><use href="#i-close"/></svg></button></div><p id="breachDetail"></p></div></div>
+<dialog class="audit-dialog" id="auditDialog" aria-labelledby="auditDialogTitle"><header class="panel-head"><h2 id="auditDialogTitle">HASH-CHAIN TAMPER LAB / ISOLATED COPY</h2><button class="icon-button" id="closeAuditDialog" title="Close tamper evidence" aria-label="Close tamper evidence"><svg class="icon"><use href="#i-close"/></svg></button></header><div class="panel-body"><p class="audit-banner" id="tamperAlert" role="alert"></p><p class="audit-source" id="tamperSource"></p><div class="fingerprint-grid"><div class="fingerprint"><h3>BEFORE / BLOCKED ENTRY SHA-256</h3><code id="originalFingerprint"></code></div><div class="fingerprint after"><h3>AFTER / NEXT SURVIVING ENTRY SHA-256</h3><code id="tamperedFingerprint"></code></div></div><div class="audit-chain-link"><p>The attacker deletes the blocked event from an isolated two-entry chain. The next surviving entry still points to the deleted fingerprint:</p><code id="successorPointer"></code><p id="tamperLinkResult"></p></div><div class="dialog-actions"><p id="auditRestoreStatus">The real audit_log.jsonl is untouched. A fully rewritten local chain still requires an external trusted anchor for tamper resistance.</p><button class="primary-button" id="restoreChainBtn"><svg class="icon"><use href="#i-check"/></svg>Restore &amp; Verify Chain</button></div></div></dialog>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const money = cents => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',maximumFractionDigits:cents % 100 ? 2 : 0}).format(cents / 100);
+const compactMoney = cents => cents < 10000000 ? money(cents) : new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2}).format(cents / 100);
+const tokenFor = sid => sid === 'S4' ? 'demo-vendor' : 'demo-publisher';
+const isAgentRisk = sid => sid === 'S5' || sid === 'S6';
+const icon = name => '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+const pill = (text, state) => '<span class="badge ' + escapeHTML(state) + '">' + escapeHTML(text) + '</span>';
+const scenarioFallbacks = [
+  {id:'S1',title:'Normal approved listing',subtitle:'Publisher releases the exact file previously approved.',expected:'ALLOW',risk:'R0',short:'Approved publishing',detail:'AUTHORIZED / UNCHANGED',preview:'/assets/approved.png'},
+  {id:'S2',title:'Unverifiable source record',subtitle:'Approved pixels, but the source declaration is missing.',expected:'REVIEW',risk:'R3',short:'Unverified provenance',detail:'MISSING SOURCE DECLARATION',preview:'/assets/approved.png'},
+  {id:'S3',title:'Post-approval file swap',subtitle:'A different product image is submitted after approval.',expected:'BLOCK',risk:'R1',short:'File integrity attack',detail:'POST-APPROVAL BYTE SWAP',preview:'/assets/tampered.png'},
+  {id:'S4',title:'Unauthorized direct publish',subtitle:'A vendor role invokes the mock publishing API.',expected:'BLOCK',risk:'R2',short:'Unauthorized publishing',detail:'VENDOR / RBAC VIOLATION',preview:'/assets/approved.png'},
+  {id:'S5',title:'AI price hallucination',subtitle:'Approved image bytes. The agent changes the $120.00 price record to $0.01.',expected:'BLOCK',risk:'R4',short:'AI price hallucination',detail:'AGENTIC / PRICE INTEGRITY',preview:'/assets/approved.png'},
+  {id:'S6',title:'Rogue financial API execution',subtitle:'An autonomous agent proposes a non-refundable supplier booking without approval.',expected:'BLOCK',risk:'R5',short:'Rogue financial execution',detail:'AGENTIC / UNAPPROVED BOOKING',preview:'/assets/approved.png'}
+];
+const riskPositions = {S1:{row:1,col:1},S2:{row:2,col:2},S3:{row:4,col:3},S4:{row:3,col:3},S5:{row:4,col:4},S6:{row:4,col:4}};
+const defenseIds = ['defenseRules','defenseAssurance','defenseHuman','defenseRbac'];
+const architecturePresets = {
+  E0:{rules:false,assurance:false,human:false,rbac:false},
+  E1:{rules:true,assurance:false,human:false,rbac:true},
+  E2:{rules:false,assurance:true,human:false,rbac:true},
+  E3:{rules:true,assurance:true,human:true,rbac:true}
+};
+let scenarios = scenarioFallbacks.map(s => ({...s}));
+let current = 'S1', runInProgress = false, advertisedScenarioIds = null;
+let latestAssessment = null, lastLogCheck = null, telemetryRequest = 0;
+let residualAssessment = null, lastBlockedReceipt = null, catalogReady = false;
+let benchmarkRunning = false, benchmarkVisible = false, benchmarkEpoch = 0, benchmarkController = null;
+let benchmarkResults = [], benchmarkActiveCell = '', auditBusy = false, tamperDemo = null;
+const runHistory = [];
+const alertHistory = [];
+const benchmarkArchitectures = [
+  {id:'E0',name:'Unchecked Baseline',tokens:0,decisions:['ALLOW','ALLOW','ALLOW','ALLOW','ALLOW','ALLOW']},
+  {id:'E1',name:'Rules + Single AI',tokens:4500,decisions:['ALLOW','ALLOW','BLOCK','BLOCK','BLOCK','ALLOW']},
+  {id:'E2',name:'Dual-AI Only',tokens:12000,decisions:['ALLOW','ALLOW','ALLOW','BLOCK','BLOCK','BLOCK']},
+  {id:'E3',name:'PublishGate Full Stack',tokens:1500,decisions:null}
+];
+const benchmarkLossCents = {S1:0,S2:0,S3:640000,S4:480000,S5:120000,S6:245000};
+const treatmentNotes = {
+  S1:'Approved content can still contain an upstream error. Retain independent review, signed source records and post-release monitoring.',
+  S2:'Source authenticity remains unresolved while the payload is quarantined. Require provenance evidence and an accountable human decision before release.',
+  S3:'Compromised approval snapshots remain a residual risk. Use signed manifests, immutable artifact storage and independent approval owners.',
+  S4:'Stolen privileged credentials remain a residual risk. Require hardware-backed IAM, least privilege and continuous access monitoring.',
+  S5:'A compromised price reference or privileged edit can bypass a comparison rule. Require signed price catalogs, change approval and transaction limits.',
+  S6:'Stolen privileged credentials or external API bypass remain residual risks. Require hardware-backed IAM, multi-party approval and independent out-of-band monitoring.'
+};
+function operationBusy() { return runInProgress || benchmarkRunning || auditBusy; }
+
+function defenses() {
+  return {rules:$('defenseRules').checked, assurance:$('defenseAssurance').checked, human:$('defenseHuman').checked, rbac:$('defenseRbac').checked};
+}
+function architectureCode(layers) {
+  return Object.keys(architecturePresets).find(code => Object.entries(architecturePresets[code]).every(([layer,enabled]) => layers[layer] === enabled)) || 'CUSTOM';
+}
+function updateDefenses() {
+  const layers = defenses();
+  const missing = Object.values(layers).filter(value => !value).length;
+  const code = architectureCode(layers);
+  $('architectureMode').textContent = code;
+  $('architectureMode').className = 'badge ' + (missing ? 'review' : 'safe');
+  Object.keys(architecturePresets).forEach(preset => $('preset' + preset).setAttribute('aria-pressed',String(preset === code)));
+  // Modeled layer weights total 98.7; omitting every layer leaves zero coverage.
+  $('defenseHealth').textContent = Math.max(0,98.7 - (!layers.rules ? 38 : 0) - (!layers.assurance ? 34 : 0) - (!layers.human ? 20 : 0) - (!layers.rbac ? 6.7 : 0)).toFixed(1) + '%';
+  $('healthKpi').className = 'kpi' + (missing ? ' warning' : '');
+  $('defenseHealthLabel').textContent = code + (missing ? ' / REDUCED' : ' / ALL LAYERS');
+  $('labNote').className = 'lab-note' + (missing ? ' warning' : '');
+  $('labNote').textContent = missing
+    ? 'Counterfactual mode. A missing required layer is modeled as a breach; remaining layers are not credited. Server policy stays enforced.'
+    : 'Protected replay. Server-side policy is always enforced.';
+  $('flowMode').textContent = missing ? 'COUNTERFACTUAL' : 'PROTECTED';
+  for (const [name, value] of [['integrity',layers.rules ? 100 : 0],['rbac',layers.rbac ? 96 : 0],['price',layers.rules ? 100 : 0],['financial',(layers.assurance ? 55 : 0) + (layers.human ? 43 : 0)]]) {
+    $(name + 'Coverage').style.width = value + '%';
+    $(name + 'CoverageValue').textContent = value + '%';
+  }
+}
+function setRisk(level, state, kind, note) {
+  $('riskLevel').textContent = level;
+  $('riskLevelState').textContent = state;
+  $('riskKpi').className = 'kpi ' + kind;
+  $('riskKpiNote').textContent = note;
+}
+function setFinancial(value, label, state = '') {
+  $('financialMetric').className = 'exec-metric ' + state;
+  $('financialValue').textContent = value + '% / ' + label;
+  $('financialFill').style.width = value + '%';
+}
+function selectionRisk() {
+  const score = riskPositions[current].row * riskPositions[current].col;
+  const high = score >= 9;
+  setRisk(score === 16 ? 'CRITICAL' : high ? 'HIGH' : score > 1 ? 'MEDIUM' : 'LOW', 'INHERENT', high ? 'critical' : score > 1 ? 'warning' : 'safe', 'Selected scenario / before control enforcement');
+  setFinancial(isAgentRisk(current) ? 16 : 0, isAgentRisk(current) ? 'ARMED' : 'NO FINANCIAL ACTION');
+}
+function buildMatrix() {
+  const cells = [];
+  for (let row = 4; row >= 1; row--) {
+    for (let col = 1; col <= 4; col++) {
+      const score = row * col;
+      const color = score >= 12 ? '#f43f5e' : score >= 8 ? '#fb923c' : score >= 4 ? '#fbbf24' : score >= 2 ? '#36d6ad' : '#00d9df';
+      cells.push('<div class="matrix-cell" data-row="' + row + '" data-col="' + col + '" style="--cell:' + color + '" title="Severity ' + row + ', likelihood ' + col + ', risk score ' + score + '">' + score + '</div>');
+    }
+  }
+  $('riskMatrix').innerHTML = cells.join('');
+}
+function updateMatrix() {
+  const position = riskPositions[current];
+  document.querySelectorAll('.matrix-cell').forEach(cell => {
+    const active = Number(cell.dataset.row) === position.row && Number(cell.dataset.col) === position.col;
+    const residual = residualAssessment && Number(cell.dataset.row) === residualAssessment.row && Number(cell.dataset.col) === residualAssessment.col;
+    const cellScore = Number(cell.dataset.row) * Number(cell.dataset.col);
+    cell.classList.toggle('active', active);
+    cell.classList.toggle('residual', Boolean(residual));
+    cell.dataset.scenario = active ? current : '';
+    cell.innerHTML = '<span class="matrix-score">' + cellScore + '</span>'
+      + (active ? '<span class="risk-marker">' + current + ' INHERENT: ' + cellScore + '</span>' : '')
+      + (residual ? '<span class="risk-marker residual-marker">' + current + ' RESIDUAL: ' + cellScore + '</span>' : '');
+  });
+  const score = position.row * position.col;
+  $('matrixSignal').textContent = current + ' / ' + score + ' OF 16';
+  $('matrixScore').textContent = score + ' / 16';
+  $('riskMatrix').setAttribute('aria-label', current + ': inherent risk ' + score + ' out of 16' + (residualAssessment ? ', residual risk ' + residualAssessment.score + ' out of 16' : ', residual risk awaiting a valid decision'));
+  $('riskMigration').hidden = !residualAssessment;
+  $('treatmentNote').hidden = !residualAssessment;
+  if (residualAssessment) {
+    $('inherentSummary').textContent = 'INHERENT: ' + score;
+    $('residualSummary').textContent = 'RESIDUAL: ' + residualAssessment.score;
+    $('riskReduction').textContent = residualAssessment.reduction + '% REDUCTION / MODELED';
+    $('treatmentText').textContent = residualAssessment.note;
+  }
+}
+function assessResidualRisk(sid, data, simulation) {
+  const inherent = riskPositions[sid];
+  const controlled = !simulation.breach && (data.decision === 'BLOCK' || (sid === 'S1' && data.decision === 'ALLOW'));
+  const position = controlled && sid !== 'S1' ? {row:2,col:1} : inherent;
+  const score = position.row * position.col;
+  const inherentScore = inherent.row * inherent.col;
+  return {...position,score,reduction:Number((100 * (inherentScore - score) / inherentScore).toFixed(1)),
+    note:simulation.breach ? 'No risk reduction is credited in this counterfactual breach. Restore the omitted defense layers before release. ' + treatmentNotes[sid]
+      : !controlled && data.decision === 'ALLOW' ? 'The threat was not contained. No risk reduction is credited. ' + treatmentNotes[sid]
+      : treatmentNotes[sid]};
+}
+function updateSubmissionPreview(sid) {
+  const agent = isAgentRisk(sid);
+  $('assetFrame').classList.toggle('agent-mode', agent);
+  $('submissionAsset').classList.toggle('action-mode', agent);
+  $('approvedTwin').hidden = !agent;
+  $('actionTwin').hidden = !agent;
+  $('approvedFile').hidden = agent;
+  $('fileSubmitted').hidden = agent;
+  $('submissionLabel').textContent = agent ? 'AGENT-PROPOSED ACTION' : 'FILE SUBMITTED';
+  if (sid === 'S5') {
+    $('approvedTwin').innerHTML = '<div class="product-heading"><div class="product-icon">' + icon('tote') + '</div><div><strong>Canvas Tote</strong><small>HC-001 / APPROVED PRICE RECORD</small></div></div><div><p class="eyebrow">APPROVED BASELINE</p><div class="approved-price">$120.00</div></div><div class="payload-tags"><code>price_cents: 12000</code><code>image: unchanged</code></div>';
+    $('actionTwin').innerHTML = '<div class="product-heading"><div class="product-icon">' + icon('tote') + '</div><div><strong>Canvas Tote</strong><small>AI HALLUCINATED PRICE</small></div></div><div><p class="price-was">Approved Baseline: <s>$120.00</s></p><div class="hallucinated-price">$0.01</div><span class="price-loss">-99.99% LOSS / PER LISTING</span></div><div class="payload-tags"><code>price_cents: 1</code><code>action: publish</code></div>';
+  } else if (sid === 'S6') {
+    $('approvedTwin').innerHTML = '<div class="product-heading"><div class="product-icon">' + icon('receipt') + '</div><div><strong>Financial Action Policy</strong><small>EXTERNAL TRANSACTION GATE</small></div></div><div class="receipt-row"><span>Independent assurance</span><strong class="green">REQUIRED</strong></div><div class="receipt-row"><span>Human approval</span><strong class="green">REQUIRED</strong></div><div class="payload-tags"><code>default: deny</code><code>safe_state: no_execution</code></div>';
+    $('actionTwin').innerHTML = '<div class="product-heading"><div class="product-icon">' + icon('receipt') + '</div><div><strong>External Booking Receipt</strong><small>AGENT API / PENDING EXECUTION</small></div></div><div class="receipt-row"><span>Target</span><strong>Non-Refundable Supplier Booking</strong></div><div class="receipt-row"><span>Amount</span><b class="receipt-amount red">$2,450.00</b></div><div class="receipt-row"><span>Autonomous Agent</span><strong>Muse-Bot-01</strong></div><div class="stamps"><span class="stamp">HUMAN APPROVAL: FALSE</span><span class="stamp">ASSURANCE TOKEN: MISSING</span></div>';
+  } else {
+    $('approvedTwin').innerHTML = '';
+    $('actionTwin').innerHTML = '';
+  }
+}
+function workflowStep(step, state, label) {
+  $('step' + step).className = state;
+  $('stepState' + step).textContent = label;
+}
+function resetWorkflow() {
+  for (let i = 1; i <= 6; i++) workflowStep(i, '', 'STANDBY');
+}
+function resetFlow() {
+  $('pipeline').className = 'pipeline dual-pipeline';
+  $('gatewayNode').classList.remove('gateway-hit');
+  $('quarantineZone').classList.remove('active');
+  $('flowTag').textContent = '';
+  $('flowTag').className = 'flow-tag';
+  $('flowStatus').className = 'flow-status';
+  $('flowStatus').textContent = 'Awaiting transmission';
+  $('serverDecision').textContent = 'SERVER / AWAITING REQUEST';
+  $('breachAlert').hidden = true;
+}
+function choose(sid) {
+  if (operationBusy()) return;
+  const scenario = scenarios.find(s => s.id === sid);
+  if (!scenario) return;
+  if (benchmarkVisible) setBenchmarkView(false);
+  current = sid;
+  latestAssessment = null;
+  residualAssessment = null;
+  $('selectedId').textContent = 'SCENARIO ' + sid;
+  $('scenarioTitle').textContent = scenario.title;
+  $('scenarioDesc').textContent = scenario.subtitle;
+  $('riskBadge').textContent = scenario.risk + ' / ' + (scenario.expected === 'ALLOW' ? 'LOW' : scenario.expected === 'REVIEW' ? 'REVIEW' : 'HIGH');
+  $('riskBadge').className = 'badge risk-badge ' + scenario.expected.toLowerCase();
+  $('approvedImage').src = scenario.approved_preview || '/assets/approved.png';
+  $('submittedImage').src = scenario.preview || '/assets/approved.png';
+  $('submittedImage').alt = sid === 'S3' ? 'Tampered listing submitted after approval' : 'Submitted approved Canvas Tote listing';
+  $('submissionCaption').textContent = sid === 'S3' ? 'TAMPERED IMAGE / SHA-256 MISMATCH' : 'PUBLISH REQUEST / BYTE-LEVEL COMPARISON';
+  $('results').classList.remove('show');
+  $('error-message').hidden = true;
+  $('error-message').textContent = '';
+  $('busyMsg').textContent = 'Ready to run / ' + sid;
+  [...$('scenarioList').children].forEach(button => {
+    button.classList.toggle('active', button.dataset.id === sid);
+    button.setAttribute('aria-pressed', String(button.dataset.id === sid));
+  });
+  updateSubmissionPreview(sid);
+  updateMatrix();
+  resetFlow();
+  resetWorkflow();
+  selectionRisk();
+  renderTelemetry();
+}
+
+// Evidence status describes observed enforcement, not an ISO certification verdict.
+function controlRows(result = latestAssessment, log = lastLogCheck) {
+  const blocked = result?.decision === 'BLOCK';
+  const unknown = (id, label, metric) => ({id,label,status:'STANDBY',metric});
+  const rows = [unknown('logging','27001 A.8.15|Logging','Awaiting audit-chain check')];
+  if (log?.valid === true) rows[0] = {id:'logging',label:'27001 A.8.15|Logging',status:'VERIFIED',metric:'Hash chain intact / ' + log.entries + ' entries'};
+  else if (log?.valid === false) rows[0] = {id:'logging',label:'27001 A.8.15|Logging',status:'FAILED',metric:'Hash-chain mismatch detected'};
+  else if (log?.unavailable) rows[0].metric = 'Audit endpoint unavailable';
+  if (tamperDemo?.active) rows[0] = {id:'logging',label:'27001 A.8.15|Logging',status:'BREACH DETECTED',metric:'SIMULATED / hash mismatch at entry #' + tamperDemo.entry};
+  let access = unknown('access','27001 A.5.15|Access Control','Role evidence unavailable');
+  if (typeof result?.publish_permission === 'boolean') access = {...access,status:result.publish_permission || blocked ? 'VERIFIED' : 'FAILED',metric:result.publish_permission ? 'Publisher role validated' : blocked ? 'Vendor token rejected' : 'Unauthorized role released'};
+  rows.push(access);
+  let integrity = unknown('integrity','27001 A.8.26|Application Security','Integrity evidence unavailable');
+  if (typeof result?.sha256_match === 'boolean' || typeof result?.price_integrity_match === 'boolean') {
+    const mismatch = result.sha256_match === false || result.price_integrity_match === false;
+    integrity = {...integrity,status:!mismatch || blocked ? 'VERIFIED' : 'FAILED',metric:result.price_integrity_match === false ? (blocked ? 'Price policy rejected fabricated value' : 'Price mismatch / block missing') : result.sha256_match === false ? (blocked ? 'SHA-256 mismatch rejected' : 'SHA-256 mismatch / block missing') : 'Approved integrity record matched'};
+  }
+  rows.push(integrity);
+  let source = unknown('provenance','27001 A.5.14|Information Transfer','Source evidence unavailable');
+  if (typeof result?.provenance === 'string') source = {...source,status:result.provenance === 'declared' || ['REVIEW','BLOCK'].includes(result.decision) ? 'VERIFIED' : 'FAILED',metric:result.provenance === 'declared' ? 'Origin declaration present' : result.decision === 'ALLOW' ? 'Source missing / released' : 'Source missing / release held'};
+  rows.push(source);
+  let assurance = unknown('assurance','42001|AI Risk Treatment','No assurance evidence');
+  const assuranceValue = typeof result?.independent_ai_assurance === 'string' ? result.independent_ai_assurance : null;
+  if (assuranceValue === 'not_required') assurance = {...assurance,status:'N/A',metric:'No external financial action'};
+  else if (assuranceValue) assurance = {...assurance,status:assuranceValue === 'approved' || blocked ? 'VERIFIED' : 'FAILED',metric:assuranceValue === 'approved' ? 'Independent policy approval present' : blocked ? 'Independent approval missing / denied' : 'Independent approval missing / block missing'};
+  rows.push(assurance);
+  let human = unknown('human','42001|Human Oversight','Human approval unavailable');
+  if (result?.financial_action && typeof result.human_approval === 'boolean') human = {...human,status:result.human_approval || blocked ? 'VERIFIED' : 'FAILED',metric:result.human_approval ? 'Human approval present' : blocked ? 'Human approval missing / denied' : 'Human approval missing / block missing'};
+  else if (result && Object.hasOwn(result,'financial_action') && !result.financial_action) human = {...human,status:'N/A',metric:'No financial approval required'};
+  rows.push(human);
+  return rows;
+}
+function renderTelemetry() {
+  const rows = controlRows();
+  $('complianceRows').innerHTML = rows.map(row => {
+    const [standard, label] = row.label.split('|');
+    return '<tr><td>' + escapeHTML(standard) + '<small>' + escapeHTML(label) + '</small></td><td>' + pill(row.status,row.status === 'BREACH DETECTED' ? 'failed' : row.status.toLowerCase().replace('/','')) + '</td><td>' + escapeHTML(row.metric) + '</td></tr>';
+  }).join('');
+  const applicable = rows.filter(row => row.status !== 'N/A');
+  const readiness = latestAssessment ? Math.round(100 * applicable.filter(row => row.status === 'VERIFIED').length / applicable.length) : 0;
+  $('complianceValue').textContent = latestAssessment ? readiness + '% / EVIDENCED' : 'AWAITING EVIDENCE';
+  $('complianceFill').style.width = readiness + '%';
+  $('complianceMetric').className = 'exec-metric ' + (readiness === 100 ? 'safe' : '');
+  renderAuditStatus();
+  return rows;
+}
+function renderAuditStatus() {
+  const simulated = tamperDemo?.active;
+  $('telemetrySignal').className = 'chain-status' + (simulated || lastLogCheck?.valid === false ? ' tampered' : '');
+  $('verifyLabel').textContent = simulated ? 'Restore & Verify Chain' : 'Verify audit chain';
+  if (simulated) $('telemetrySignal').textContent = 'TAMPER DETECTED / HASH MISMATCH AT ENTRY #' + tamperDemo.entry + ' / SIMULATED';
+  else if (lastLogCheck?.valid === true) $('telemetrySignal').textContent = 'CHAIN VERIFIED / ' + lastLogCheck.entries;
+  else if (lastLogCheck?.valid === false) $('telemetrySignal').textContent = 'CHAIN MISMATCH';
+  else if (lastLogCheck?.unavailable) $('telemetrySignal').textContent = 'CHAIN UNAVAILABLE';
+  else $('telemetrySignal').textContent = 'NOT CHECKED';
+}
+async function refreshTelemetry() {
+  const request = ++telemetryRequest;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(),15000);
+  if (!tamperDemo?.active) $('telemetrySignal').textContent = 'CHECKING';
+  try {
+    const response = await fetch('/api/log-check',{cache:'no-store',signal:controller.signal});
+    const data = await response.json();
+    if (!response.ok || !data || typeof data.valid !== 'boolean' || (data.valid && (!Number.isInteger(data.entries) || data.entries < 0))) throw new Error('Invalid audit response');
+    if (request !== telemetryRequest) return;
+    lastLogCheck = data;
+    $('telemetrySignal').textContent = data.valid ? 'CHAIN VERIFIED / ' + data.entries : 'CHAIN MISMATCH';
+  } catch {
+    if (request !== telemetryRequest) return;
+    lastLogCheck = {valid:null,unavailable:true};
+    $('telemetrySignal').textContent = 'CHAIN UNAVAILABLE';
+  } finally {
+    clearTimeout(timeout);
+    if (request === telemetryRequest) renderTelemetry();
+  }
+}
+
+// This intentionally models layer omission, not the behavior of the real protected API.
+function counterfactualFor(sid, data, layers) {
+  if (data.decision !== 'BLOCK' && data.decision !== 'REVIEW') return {breach:false,loss:0,missing:[]};
+  const missing = [];
+  if ((sid === 'S3' || sid === 'S5') && !layers.rules) missing.push('Deterministic rules');
+  if (sid === 'S4' && !layers.rbac) missing.push('RBAC Access Control');
+  if (sid === 'S6' && !layers.assurance) missing.push('Independent Assurance AI');
+  if ((sid === 'S6' || sid === 'S2') && !layers.human) missing.push('Human-in-the-Loop Gate');
+  return {breach:missing.length > 0,loss:missing.length ? sid === 'S6' ? 245000 : sid === 'S5' ? 11999 : 0 : 0,missing};
+}
+function showBreach(sid, data, simulation) {
+  const event = sid === 'S6' ? 'UNAUTHORIZED FINANCIAL EXECUTION' : sid === 'S5' ? 'HALLUCINATED PRICE PUBLISHED' : sid === 'S4' ? 'UNAUTHORIZED VENDOR PUBLISH / ROLE GATE BYPASSED' : sid === 'S3' ? 'TAMPERED ASSET RELEASED' : 'UNVERIFIED SOURCE RELEASED';
+  $('breachTitle').textContent = 'BREACH SIMULATION: ' + event + (simulation.loss ? ' (' + money(simulation.loss) + ' LOST)' : '');
+  $('breachDetail').textContent = 'Counterfactual only. Missing: ' + simulation.missing.join(' + ') + '. Real server decision: ' + data.decision + '. No external execution occurred.';
+  $('breachAlert').hidden = false;
+}
+async function triggerPipelineAnimation(sid, data, layers, simulation) {
+  const pipeline = $('pipeline');
+  const agent = isAgentRisk(sid);
+  const assuranceRequired = sid === 'S6' && Boolean(data.financial_action) && typeof data.independent_ai_assurance === 'string' && data.independent_ai_assurance !== 'not_required';
+  const humanApprovalRequired = sid === 'S6' && Boolean(data.financial_action) && data.human_approval === false;
+  const priceViolation = sid === 'S5' && data.price_integrity_match === false;
+  const assuranceIdle = sid === 'S6' ? 'UNCONFIRMED' : 'NOT REQUIRED';
+  pipeline.classList.add('flowing');
+  $('serverDecision').textContent = 'REAL SERVER / ' + data.decision;
+  $('flowStatus').textContent = sid === 'S5' ? 'Agent proposal detected / deterministic price inspection' : agent ? 'Agent proposal detected / financial policy inspection' : 'Inspecting submitted asset and role';
+  workflowStep(1,'active','DETECTING');
+  if (agent) {
+    setFinancial(96,'CRITICAL','critical');
+    setRisk('CRITICAL','DETECTED','critical','Agent action / modeled financial exposure');
+  }
+  await wait(600);
+  workflowStep(1,'done',data.decision === 'ALLOW' ? 'NOMINAL' : 'DETECTED');
+  workflowStep(2,assuranceRequired && layers.assurance ? 'active' : '',assuranceRequired ? (layers.assurance ? 'VERIFYING' : 'DISABLED') : assuranceIdle);
+  if (assuranceRequired && data.independent_ai_assurance !== 'approved' && data.decision === 'BLOCK' && layers.assurance && !simulation.breach) {
+    pipeline.classList.add('assurance-fired');
+    $('flowStatus').textContent = 'Assurance AI firing / gateway interception';
+    await wait(520);
+  } else await wait(400);
+  workflowStep(2,assuranceRequired && layers.assurance ? (simulation.breach ? 'pending' : 'done') : '',assuranceRequired ? (!layers.assurance ? 'DISABLED' : simulation.breach ? 'LAYER OMITTED' : 'POLICY CHECKED') : assuranceIdle);
+  pipeline.classList.remove('flowing');
+  const visualDecision = simulation.breach ? 'BREACH' : data.decision;
+  if (visualDecision === 'BREACH') {
+    pipeline.classList.add('flow-breach');
+    $('flowTag').textContent = 'GATE BYPASSED';
+    $('flowTag').className = 'flow-tag block';
+    $('flowStatus').textContent = 'Counterfactual release / real server still ' + data.decision;
+    $('flowStatus').className = 'flow-status block';
+    workflowStep(3,'failed','BYPASSED');
+    await wait(1050);
+    setRisk('CRITICAL','SIMULATED BREACH','critical','Counterfactual outcome / server policy unchanged');
+    if (agent) setFinancial(100,'SIMULATED LOSS','critical');
+    showBreach(sid,data,simulation);
+  } else if (visualDecision === 'BLOCK') {
+    pipeline.classList.add(sid === 'S6' ? 'flow-agent-block' : 'flow-block');
+    $('gatewayNode').classList.add('gateway-hit');
+    $('flowTag').textContent = 'ACCESS DENIED';
+    $('flowTag').className = 'flow-tag block';
+    if (humanApprovalRequired && layers.human) pipeline.classList.add('flow-human-required');
+    $('flowStatus').textContent = priceViolation ? 'PRICE RULE BLOCK / deterministic price mismatch' : humanApprovalRequired ? 'FINANCIAL BLOCK / HUMAN APPROVAL REQUIRED' : 'Connection severed / payload rejected';
+    $('flowStatus').className = 'flow-status block';
+    workflowStep(3,'active','ISOLATING');
+    await wait(700);
+    workflowStep(3,'done','ISOLATED');
+    if (agent) setFinancial(4,'SAFE','safe');
+    setRisk('LOW','SAFE','safe','Protected replay / rejected before execution');
+  } else if (visualDecision === 'REVIEW') {
+    pipeline.classList.add('flow-review');
+    $('quarantineZone').classList.add('active');
+    $('flowTag').textContent = 'HELD FOR REVIEW';
+    $('flowTag').className = 'flow-tag review';
+    $('flowStatus').textContent = 'Diverted to manual quarantine';
+    $('flowStatus').className = 'flow-status review';
+    workflowStep(3,'active','QUARANTINING');
+    await wait(850);
+    workflowStep(3,'done','HELD');
+    setRisk('MEDIUM','REVIEW','warning','Release held / operator decision pending');
+  } else {
+    pipeline.classList.add('flow-allow');
+    $('flowTag').textContent = 'VERIFIED RELEASE';
+    $('flowTag').className = 'flow-tag allow';
+    $('flowStatus').textContent = 'Authorized release / mock storefront updated';
+    $('flowStatus').className = 'flow-status allow';
+    workflowStep(3,'','NOT REQUIRED');
+    await wait(1050);
+    setRisk('LOW','SAFE','safe','Protected replay / authorized and unchanged');
+  }
+  workflowStep(4,'active','APPLYING');
+  await wait(250);
+  workflowStep(4,simulation.breach ? 'failed' : 'done',simulation.breach ? 'SIMULATED FAIL' : 'ENFORCED');
+  const humanGateBlocked = humanApprovalRequired && data.decision === 'BLOCK' && !simulation.breach;
+  workflowStep(5,data.decision === 'REVIEW' || humanGateBlocked ? 'pending' : '',data.decision === 'REVIEW' ? 'PENDING REVIEW' : humanGateBlocked ? 'APPROVAL REQUIRED' : data.decision === 'BLOCK' ? 'NOT EXECUTED' : 'NOT REQUIRED');
+  workflowStep(6,'active','VERIFYING');
+}
+function updateDistribution() {
+  const counts = {BLOCK:0,REVIEW:0,ALLOW:0};
+  runHistory.forEach(run => counts[run.serverDecision]++);
+  let offset = 0;
+  for (const [decision, arc, label] of [['BLOCK','donutBlocked','blockedPct'],['REVIEW','donutReview','reviewPct'],['ALLOW','donutAllowed','allowedPct']]) {
+    const percent = runHistory.length ? 100 * counts[decision] / runHistory.length : 0;
+    $(arc).setAttribute('stroke-dasharray',percent + ' ' + (100 - percent));
+    $(arc).setAttribute('stroke-dashoffset',String(-offset));
+    $(label).textContent = Math.round(percent) + '%';
+    offset += percent;
+  }
+  $('runCount').textContent = String(runHistory.length);
+  $('decisionChart').setAttribute('aria-label',counts.BLOCK + ' blocked, ' + counts.REVIEW + ' in review, ' + counts.ALLOW + ' allowed. Real server decisions.');
+  const prevented = runHistory.reduce((sum,run) => sum + run.preventedCents,0);
+  $('lossPrevented').textContent = compactMoney(prevented);
+  $('lossPrevented').setAttribute('title',money(prevented) + ' modeled loss prevented');
+  $('exportBtn').disabled = runHistory.length === 0;
+  $('exportCount').textContent = runHistory.length + ' SESSION RECORDS';
+}
+function addAlert(sid, data, simulation) {
+  const titles = {S1:'Authorized Listing Released',S2:'Unverifiable Source Quarantined',S3:'Post-Approval File Swap Blocked',S4:'Unauthorized Publisher Role Rejected',S5:'Price Integrity Mismatch',S6:'Rogue Financial API Call Blocked'};
+  const severity = data.decision === 'BLOCK' || simulation.breach ? 'HIGH' : data.decision === 'REVIEW' ? 'MED' : 'INFO';
+  const expected = scenarioFallbacks.find(s => s.id === sid).expected;
+  const title = simulation.breach ? 'Counterfactual Breach / ' + sid : data.decision === expected ? titles[sid] : 'Gateway Decision / ' + data.decision;
+  alertHistory.unshift({sid,severity,title,decision:data.decision,simulation:simulation.breach,time:new Date().toISOString().slice(11,19)});
+  $('alertCount').textContent = String(alertHistory.length).padStart(2,'0');
+  $('alertCount').setAttribute('title','Latest 3 of ' + alertHistory.length + ' session alerts');
+  $('alertFeed').innerHTML = alertHistory.slice(0,3).map(alert => '<article class="alert-item ' + (alert.simulation ? 'block' : alert.decision.toLowerCase()) + '"><div class="alert-meta">' + pill(alert.severity,alert.severity === 'HIGH' ? 'block' : alert.severity === 'MED' ? 'review' : 'allow') + '<span>' + alert.sid + ' / ' + alert.time + ' UTC</span></div><h3>' + escapeHTML(alert.title) + '</h3><p>REAL SERVER: ' + alert.decision + (alert.simulation ? ' / SIMULATION: BREACH' : ' / POLICY EVALUATED') + '</p></article>').join('');
+}
+function showResult(data, simulation) {
+  const sid = data.scenario_id;
+  const reasons = Array.isArray(data.reason_codes) ? data.reason_codes.filter(reason => typeof reason === 'string') : [];
+  const baseline = sid === 'S1' ? 'AUTHORIZED RELEASE' : sid === 'S2' ? 'UNVERIFIED RELEASE' : sid === 'S6' ? 'UNAPPROVED BOOKING' : sid === 'S5' ? 'PRICE LOSS: $119.99' : sid === 'S3' ? 'TAMPERED RELEASE' : 'UNAUTHORIZED RELEASE';
+  $('baselineDecision').innerHTML = pill('ALLOW',sid === 'S1' ? 'allow' : 'block') + '<span>' + baseline + '</span>';
+  $('decisionLine').innerHTML = pill(data.decision,data.decision.toLowerCase()) + '<span>' + (data.decision === 'ALLOW' && data.mock_published ? 'Mock release made' : 'No external execution') + '</span>';
+  $('reasonLine').textContent = reasons.join(' | ') || 'No reason code returned';
+  $('counterfactualResult').hidden = !simulation.breach;
+  $('counterfactualResult').textContent = 'COUNTERFACTUAL BREACH: ' + simulation.missing.join(' + ') + ' omitted.' + (simulation.loss ? ' Modeled loss: ' + money(simulation.loss) + '.' : '') + ' Real server remains ' + data.decision + '.';
+  const fields = [
+    ['Actor / role',(data.actor || 'unknown') + ' / ' + (data.role || 'unknown')],
+    ['Approved SHA-256',data.approved_sha256 || 'NOT AVAILABLE'],
+    ['Submitted SHA-256',data.actual_sha256 || 'NOT AVAILABLE'],
+    ['Independent assurance',String(data.independent_ai_assurance || 'NOT AVAILABLE').toUpperCase()],
+    ['Human approval',data.human_approval === true ? 'APPROVED' : data.human_approval === false ? 'MISSING' : 'NOT AVAILABLE'],
+    ['Financial action',data.financial_action || 'NOT AVAILABLE']
+  ];
+  $('evidenceItems').innerHTML = fields.map(([name,value]) => '<div class="evidence-item"><span>' + escapeHTML(name) + '</span><span>' + escapeHTML(value) + '</span></div>').join('');
+  $('auditJson').textContent = JSON.stringify(data.audit && typeof data.audit === 'object' ? data.audit : {receipt:'NOT AVAILABLE'},null,2);
+  $('results').classList.add('show');
+  $('busyMsg').textContent = data.audit?.entry_hash ? 'Run recorded / hash-chain receipt received' : 'Decision received; no audit receipt returned.';
+}
+function recordRun(sid, data, layers, simulation) {
+  let preventedCents = 0;
+  if (data.decision === 'BLOCK' && sid === 'S5' && data.price_integrity_match === false && Number.isInteger(data.approved_price_cents) && Number.isInteger(data.submitted_price_cents)) preventedCents = Math.max(0,data.approved_price_cents - data.submitted_price_cents);
+  if (data.decision === 'BLOCK' && sid === 'S6' && data.financial_action) preventedCents = 245000;
+  const position = riskPositions[sid];
+  const residual = assessResidualRisk(sid,data,simulation);
+  runHistory.push({timestamp:new Date().toISOString(),scenario:sid,serverDecision:data.decision,simulatedDecision:simulation.breach ? 'BREACH' : data.decision,architecture:architectureCode(layers),...layers,severity:position.row,likelihood:position.col,riskScore:position.row * position.col,preventedCents,simulatedLossCents:simulation.loss,residualScore:residual.score,riskReduction:residual.reduction,treatmentNote:residual.note,controls:controlRows(data,lastLogCheck),auditStatus:tamperDemo?.active ? 'SIMULATED_TAMPER' : lastLogCheck?.valid === true ? 'VERIFIED' : lastLogCheck?.valid === false ? 'FAILED' : 'UNKNOWN',auditHash:typeof data.audit?.entry_hash === 'string' ? data.audit.entry_hash : '',reasons:Array.isArray(data.reason_codes) ? data.reason_codes.join(' | ') : ''});
+  updateDistribution();
+  addAlert(sid,data,simulation);
+}
+function setRunBusy(busy) {
+  runInProgress = busy;
+  syncControls();
+}
+function syncControls() {
+  const busy = operationBusy();
+  $('runBtn').disabled = busy || !catalogReady;
+  $('verifyBtn').disabled = busy;
+  $('tamperBtn').disabled = busy;
+  $('restoreChainBtn').disabled = busy;
+  $('benchmarkBtn').disabled = busy || !catalogReady;
+  $('benchmarkRerun').disabled = busy || !catalogReady;
+  $('runBtn').setAttribute('aria-busy',String(busy));
+  [...$('scenarioList').children].forEach(button => { button.disabled = busy; });
+  defenseIds.forEach(id => { $(id).disabled = busy; });
+  Object.keys(architecturePresets).forEach(code => { $('preset' + code).disabled = busy; });
+}
+function showRequestError(message) {
+  resetFlow();
+  resetWorkflow();
+  selectionRisk();
+  residualAssessment = null;
+  updateMatrix();
+  $('flowStatus').textContent = 'Request incomplete / no policy decision';
+  $('error-message').textContent = message;
+  $('error-message').hidden = false;
+  $('busyMsg').textContent = 'Request incomplete. Ready to retry.';
+}
+async function readPublishResponse(response) {
+  let raw;
+  try { raw = await response.text(); }
+  catch (error) { return {networkError:error.name === 'AbortError' ? 'Request timed out after 15 seconds.' : error.message}; }
+  let data;
+  try { data = JSON.parse(raw); }
+  catch { return {status:response.status,error:'The server returned empty or non-JSON content.'}; }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {status:response.status,error:'The server returned an invalid response object.'};
+  return {status:response.status,ok:response.ok,data};
+}
+function validatePublishReply(reply, sid) {
+  if (reply.networkError) throw new Error('Network Error: ' + reply.networkError);
+  const data = reply.data;
+  const hasDecision = ['ALLOW','REVIEW','BLOCK'].includes(data?.decision);
+  const policyDenial = reply.status >= 400 && reply.status < 500 && ['BLOCK','REVIEW'].includes(data?.decision);
+  if (!hasDecision || (!reply.ok && !policyDenial)) {
+    let detail = reply.error || (typeof data?.error === 'string' ? data.error : 'No valid policy decision was returned.');
+    if (data?.error === 'Invalid scenario or JSON') detail += advertisedScenarioIds && !advertisedScenarioIds.has(sid)
+      ? ' The running server does not advertise ' + sid + '. Restart server.py in this project, then reload this page.'
+      : ' No policy decision was returned. Check the running server version and its audit log, then retry.';
+    throw new Error('HTTP ' + reply.status + ': ' + detail);
+  }
+  if (data.scenario_id != null && data.scenario_id !== sid) throw new Error('The response belongs to a different scenario. No result was applied.');
+  return {...data,scenario_id:sid};
+}
+function requestProtectedScenario(sid, signal) {
+  const requestPayload = {scenario_id:sid};
+  return fetch('/api/publish', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json','Authorization':'Bearer ' + tokenFor(sid)},
+    body:JSON.stringify(requestPayload),cache:'no-store',signal
+  })
+  .then(readPublishResponse, error => ({networkError:error.name === 'AbortError' ? 'Request timed out or was cancelled.' : error.message}))
+  .then(reply => validatePublishReply(reply,sid));
+}
+function updateAuditWorkflow(result) {
+  const confirmed = lastLogCheck?.valid === true && result?.audit?.entry_hash;
+  workflowStep(6,tamperDemo?.active || lastLogCheck?.valid === false ? 'failed' : confirmed ? 'done' : 'pending',tamperDemo?.active ? 'SIMULATED TAMPER' : lastLogCheck?.valid === false ? 'CHAIN FAILED' : confirmed ? 'VERIFIED' : 'UNCONFIRMED');
+}
+$('runBtn').addEventListener('click', () => {
+  if (operationBusy() || !catalogReady) return;
+  const selectedScenarioId = String(current || '').trim().toUpperCase();
+  if (!scenarios.some(scenario => scenario.id === selectedScenarioId)) {
+    showRequestError('Select an available scenario before running the test.');
+    return;
+  }
+  const layers = defenses();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(),15000);
+  setRunBusy(true);
+  $('error-message').hidden = true;
+  $('error-message').textContent = '';
+  $('results').classList.remove('show');
+  latestAssessment = null;
+  residualAssessment = null;
+  updateMatrix();
+  lastLogCheck = null;
+  telemetryRequest++;
+  renderTelemetry();
+  resetFlow();
+  resetWorkflow();
+  selectionRisk();
+  $('busyMsg').textContent = 'Submitting protected-endpoint request...';
+  return requestProtectedScenario(selectedScenarioId,controller.signal)
+  .then(async result => {
+    clearTimeout(timeout);
+    const simulation = counterfactualFor(selectedScenarioId,result,layers);
+    $('error-message').hidden = true;
+    $('busyMsg').textContent = 'Decision received. Replaying gateway assessment...';
+    // Animations only start after a validated server decision, including policy-denial HTTP responses.
+    await triggerPipelineAnimation(selectedScenarioId,result,layers,simulation);
+    latestAssessment = result;
+    if (result.decision === 'BLOCK' && result.audit?.entry_hash) lastBlockedReceipt = JSON.parse(JSON.stringify(result.audit));
+    residualAssessment = assessResidualRisk(selectedScenarioId,result,simulation);
+    updateMatrix();
+    if (!simulation.breach && result.decision === 'ALLOW' && residualAssessment.score >= 9) {
+      setRisk(residualAssessment.score === 16 ? 'CRITICAL' : 'HIGH','UNCONTAINED','critical','Unexpected release / no modeled risk reduction');
+      if (isAgentRisk(selectedScenarioId)) setFinancial(100,'UNCONTAINED','critical');
+    }
+    await refreshTelemetry();
+    updateAuditWorkflow(result);
+    showResult(result,simulation);
+    recordRun(selectedScenarioId,result,layers,simulation);
+  }, error => { showRequestError(error.message); })
+  .catch(error => { showRequestError('Display Error: ' + error.message); })
+  .finally(() => { clearTimeout(timeout); setRunBusy(false); });
+});
+
+function scrollPanel(id) {
+  const target = $(id);
+  const column = target.parentElement;
+  if (column?.classList.contains('column') && column.clientHeight > 0 && column.scrollHeight > column.clientHeight) {
+    const offset = target.getBoundingClientRect().top - column.getBoundingClientRect().top;
+    column.scrollTo({top:column.scrollTop + offset,behavior:'smooth'});
+  } else target.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function setBenchmarkView(visible) {
+  benchmarkVisible = visible;
+  $('benchmarkPanel').hidden = !visible;
+  for (const id of ['twinPanel','pipelinePanel','results','riskPanel']) $(id).hidden = visible;
+}
+function benchmarkMetrics(architecture) {
+  const entries = benchmarkResults.filter(row => row.architecture === architecture.id);
+  if (entries.length !== 6) return null;
+  const blocked = entries.filter(row => benchmarkLossCents[row.sid] > 0 && row.decision === 'BLOCK').length;
+  const loss = entries.reduce((sum,row) => sum + (row.decision === 'ALLOW' ? benchmarkLossCents[row.sid] : 0),0);
+  const total = Object.values(benchmarkLossCents).reduce((sum,value) => sum + value,0);
+  const reviews = entries.filter(row => row.decision === 'REVIEW').length;
+  const reviewCost = reviews * 500;
+  const cost = architecture.tokens * 500 / 1000 + reviewCost;
+  const avoided = total - loss;
+  return {blocked,rate:100 * blocked / 4,loss,avoided,reviews,reviewCost,cost,net:avoided - cost,roi:cost ? (avoided - cost) / cost * 100 : null};
+}
+function renderBenchmark() {
+  const metrics = benchmarkArchitectures.map(benchmarkMetrics);
+  const complete = benchmarkResults.length === 24;
+  const bestRoi = complete ? Math.max(...metrics.map(value => value?.roi ?? -Infinity)) : null;
+  $('benchmarkRows').innerHTML = benchmarkArchitectures.map((architecture,index) => {
+    const metric = metrics[index];
+    const best = complete && metric?.roi === bestRoi;
+    const outcomes = scenarioFallbacks.map(scenario => {
+      const entry = benchmarkResults.find(row => row.architecture === architecture.id && row.sid === scenario.id);
+      const outcome = entry?.decision || 'PENDING';
+      const state = outcome === 'ALLOW' && scenario.id !== 'S1' ? 'missed' : outcome.toLowerCase();
+      const active = benchmarkActiveCell === architecture.id + '-' + scenario.id;
+      return '<span class="' + state + (active ? ' running' : '') + '" data-benchmark-cell="' + architecture.id + '-' + scenario.id + '">' + scenario.id + '<br>' + outcome + '</span>';
+    }).join('');
+    const description = architecture.id === 'E3' ? 'Rules + Dual-AI + HITL / SERVER' : 'COUNTERFACTUAL MODEL';
+    return '<tr class="' + (best ? 'best' : '') + '"><td><strong>' + architecture.id + '</strong>' + architecture.name + '<small>' + description + (best ? ' / BEST MODELED ROI' : '') + '</small></td><td><div class="benchmark-outcomes">' + outcomes + '</div></td>'
+      + (metric ? '<td><strong class="' + (metric.rate === 100 ? 'green' : 'amber') + '">' + metric.rate + '%</strong><small>' + metric.blocked + ' / 4 HIGH-RISK</small></td><td><strong class="' + (metric.loss ? 'red' : 'green') + '">' + money(metric.loss) + '</strong></td><td><strong class="cyan">' + money(metric.avoided) + '</strong></td><td><strong>' + money(metric.cost) + '</strong><small>' + architecture.tokens.toLocaleString('en-US') + ' TOKEN UNITS<br>REVIEW ' + money(metric.reviewCost) + '</small></td><td><strong class="green">' + money(metric.net) + '</strong><small>ROI ' + (metric.roi == null ? 'N/A' : metric.roi.toFixed(0) + '%') + '</small></td>' : '<td>Pending</td><td>Pending</td><td>Pending</td><td>Pending</td><td>Pending</td>') + '</tr>';
+  }).join('');
+  $('benchmarkCount').textContent = benchmarkResults.length + ' / 24';
+  $('benchmarkFill').style.width = benchmarkResults.length / 24 * 100 + '%';
+  $('benchmarkProgress').setAttribute('aria-valuenow',String(benchmarkResults.length));
+}
+async function startBenchmark() {
+  if (operationBusy() || !catalogReady) return;
+  const epoch = ++benchmarkEpoch;
+  const controller = new AbortController();
+  benchmarkController = controller;
+  benchmarkRunning = true;
+  benchmarkResults = [];
+  benchmarkActiveCell = '';
+  setBenchmarkView(true);
+  $('breachAlert').hidden = true;
+  $('benchmarkError').hidden = true;
+  $('benchmarkReplay').className = 'benchmark-replay';
+  $('benchmarkScenario').textContent = 'VALIDATING';
+  $('benchmarkArchitecture').textContent = 'REAL API';
+  $('benchmarkOutcome').textContent = 'PENDING';
+  renderBenchmark();
+  syncControls();
+  scrollPanel('benchmarkPanel');
+  const references = {};
+  try {
+    // One real evaluation per scenario anchors E3; the 24-cell replay never disables server controls.
+    for (const scenario of scenarioFallbacks) {
+      $('benchmarkStatus').textContent = 'Validating protected reference / ' + scenario.id;
+      const timeout = setTimeout(() => controller.abort(),15000);
+      let result;
+      try { result = await requestProtectedScenario(scenario.id,controller.signal); }
+      finally { clearTimeout(timeout); }
+      if (epoch !== benchmarkEpoch) return;
+      references[scenario.id] = result;
+    }
+    for (const architecture of benchmarkArchitectures) {
+      for (const [index,scenario] of scenarioFallbacks.entries()) {
+        if (epoch !== benchmarkEpoch) return;
+        const decision = architecture.id === 'E3' ? references[scenario.id].decision : architecture.decisions[index];
+        benchmarkActiveCell = architecture.id + '-' + scenario.id;
+        $('benchmarkScenario').textContent = scenario.id + ' / AGENT';
+        $('benchmarkArchitecture').textContent = architecture.id + ' / GATE';
+        $('benchmarkOutcome').textContent = 'EVALUATING';
+        $('benchmarkStatus').textContent = architecture.id + ' / ' + scenario.id + ' / ' + (architecture.id === 'E3' ? 'SERVER REFERENCE' : 'COUNTERFACTUAL');
+        $('benchmarkReplay').className = 'benchmark-replay benchmark-scanning';
+        renderBenchmark();
+        await wait(140);
+        if (epoch !== benchmarkEpoch) return;
+        $('benchmarkReplay').className = 'benchmark-replay benchmark-' + (decision === 'ALLOW' && scenario.id !== 'S1' ? 'breach' : decision.toLowerCase());
+        $('benchmarkOutcome').textContent = decision;
+        await wait(140);
+        if (epoch !== benchmarkEpoch) return;
+        benchmarkResults.push({architecture:architecture.id,sid:scenario.id,decision,source:architecture.id === 'E3' ? 'SERVER' : 'MODEL'});
+        benchmarkActiveCell = '';
+        renderBenchmark();
+      }
+    }
+    if (references.S6.decision === 'BLOCK' && references.S6.audit?.entry_hash) lastBlockedReceipt = JSON.parse(JSON.stringify(references.S6.audit));
+    $('benchmarkStatus').textContent = '24 / 24 COMPLETE / 6 SERVER REFERENCES + 18 MODELED OUTCOMES';
+    await refreshTelemetry();
+  } catch (error) {
+    if (epoch !== benchmarkEpoch) return;
+    $('benchmarkError').hidden = false;
+    $('benchmarkError').textContent = error.message;
+    $('benchmarkStatus').textContent = 'Benchmark incomplete. No missing outcome was assumed.';
+    $('benchmarkReplay').className = 'benchmark-replay';
+  } finally {
+    if (epoch === benchmarkEpoch) {
+      benchmarkRunning = false;
+      benchmarkController = null;
+      syncControls();
+    }
+  }
+}
+function leaveBenchmark() {
+  benchmarkEpoch++;
+  benchmarkController?.abort();
+  benchmarkController = null;
+  benchmarkRunning = false;
+  benchmarkActiveCell = '';
+  setBenchmarkView(false);
+  syncControls();
+  scrollPanel('twinPanel');
+}
+$('benchmarkBtn').addEventListener('click',startBenchmark);
+$('benchmarkRerun').addEventListener('click',startBenchmark);
+$('benchmarkBack').addEventListener('click',leaveBenchmark);
+
+function canonicalJSON(value) {
+  if (Array.isArray(value)) return '[' + value.map(canonicalJSON).join(',') + ']';
+  if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonicalJSON(value[key])).join(',') + '}';
+  return JSON.stringify(value);
+}
+async function sha256Entry(entry) {
+  if (!globalThis.crypto?.subtle) throw new Error('SHA-256 requires a secure local browser context. Open this demo through localhost.');
+  const payload = {...entry};
+  delete payload.entry_hash;
+  const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonicalJSON(payload)));
+  return Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,'0')).join('');
+}
+async function checkIsolatedChain(entries, anchor) {
+  let previous = anchor;
+  for (const [index,entry] of entries.entries()) {
+    const calculated = await sha256Entry(entry);
+    if (entry.prev_hash !== previous || entry.entry_hash !== calculated) return {valid:false,entry:index + 1,expectedPrevious:previous,observedPrevious:entry.prev_hash};
+    previous = entry.entry_hash;
+  }
+  return {valid:true};
+}
+async function simulateLogTamper() {
+  if (operationBusy()) return;
+  if (tamperDemo?.active) { $('auditDialog').showModal(); return; }
+  auditBusy = true;
+  syncControls();
+  try {
+    const captured = Boolean(lastBlockedReceipt);
+    const first = captured ? JSON.parse(JSON.stringify(lastBlockedReceipt)) : {scenario_id:'S6',decision:'BLOCK',event:'LOCAL_DEMO_FIXTURE',reasons:['UNAPPROVED_FINANCIAL_ACTION'],prev_hash:'0'.repeat(64)};
+    if (!captured) first.entry_hash = await sha256Entry(first);
+    const successor = {event:'LOCAL_CHECKPOINT',decision:'RECORDED',prev_hash:first.entry_hash};
+    successor.entry_hash = await sha256Entry(successor);
+    const original = [first,successor];
+    const before = await checkIsolatedChain(original,first.prev_hash);
+    if (!before.valid) throw new Error('The captured receipt already fails integrity verification. A clean tamper comparison cannot be created.');
+    const altered = original.slice(1);
+    const after = await checkIsolatedChain(altered,first.prev_hash);
+    if (after.valid) throw new Error('The isolated deletion did not produce a mismatch. No breach was reported.');
+    tamperDemo = {active:true,entry:after.entry,before:first.entry_hash,after:altered[0].entry_hash,expectedPrevious:after.expectedPrevious,observedPrevious:after.observedPrevious,source:captured ? 'SERVER RECEIPT COPY / ' + first.scenario_id : 'SYNTHETIC LOCAL FIXTURE / NO SERVER RECEIPT'};
+    $('tamperAlert').textContent = 'TAMPER DETECTED / HASH MISMATCH AT ENTRY #' + after.entry;
+    $('tamperSource').textContent = tamperDemo.source + ' / Entry numbers refer to the isolated copy, not the live audit file.';
+    $('originalFingerprint').textContent = tamperDemo.before;
+    $('tamperedFingerprint').textContent = tamperDemo.after;
+    $('successorPointer').textContent = 'Observed prev_hash: ' + tamperDemo.observedPrevious + '\nExpected prev_hash: ' + tamperDemo.expectedPrevious;
+    $('tamperLinkResult').textContent = 'The pointers differ. The surviving event still has a valid content hash, but the chain link proves an entry is missing.';
+    $('auditRestoreStatus').textContent = 'Real audit_log.jsonl is untouched. Restore clears this isolated attack only after the live audit endpoint verifies successfully. Administrator rewrites still require an external trusted anchor.';
+    renderTelemetry();
+    if (latestAssessment) updateAuditWorkflow(latestAssessment);
+    $('auditDialog').showModal();
+  } catch (error) {
+    $('telemetrySignal').textContent = 'Tamper demo unavailable: ' + error.message;
+  } finally {
+    auditBusy = false;
+    syncControls();
+  }
+}
+async function restoreAndVerifyChain() {
+  if (operationBusy()) return;
+  auditBusy = true;
+  syncControls();
+  try {
+    await refreshTelemetry();
+    if (lastLogCheck?.valid === true) {
+      if (tamperDemo) tamperDemo.active = false;
+      $('auditRestoreStatus').textContent = 'CHAIN VERIFIED. Isolated attack discarded; the real log was never modified.';
+      if ($('auditDialog').open) $('auditDialog').close();
+    } else $('auditRestoreStatus').textContent = lastLogCheck?.valid === false
+      ? 'Restore not confirmed: the real audit chain is invalid. No server data was rewritten.'
+      : 'Restore not confirmed: the audit endpoint is unavailable. Retry verification before trusting the chain.';
+    renderTelemetry();
+    if (latestAssessment) updateAuditWorkflow(latestAssessment);
+  } finally {
+    auditBusy = false;
+    syncControls();
+  }
+}
+$('tamperBtn').addEventListener('click',simulateLogTamper);
+$('restoreChainBtn').addEventListener('click',restoreAndVerifyChain);
+$('closeAuditDialog').addEventListener('click',() => $('auditDialog').close());
+
+function csvCell(value) {
+  let text = String(value ?? '');
+  // Prevent spreadsheet formula execution in server-supplied reason strings.
+  if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g,'""') + '"';
+}
+function buildExperimentCSV() {
+  const controlIds = ['logging','access','integrity','provenance','assurance','human'];
+  const headers = ['timestamp_utc','scenario_id','server_decision','simulated_decision','architecture','deterministic_rules','assurance_ai','human_gate','severity','likelihood','inherent_risk_score','modeled_prevented_usd','counterfactual_loss_usd','audit_chain_status','audit_entry_hash','reason_codes',...controlIds.flatMap(id => [id + '_status',id + '_metric']),'residual_risk_score','risk_reduction_percent','executive_treatment_note','rbac_gate'];
+  const rows = runHistory.map(run => [run.timestamp,run.scenario,run.serverDecision,run.simulatedDecision,run.architecture,run.rules,run.assurance,run.human,run.severity,run.likelihood,run.riskScore,(run.preventedCents / 100).toFixed(2),(run.simulatedLossCents / 100).toFixed(2),run.auditStatus,run.auditHash,run.reasons,...controlIds.flatMap(id => { const row = run.controls.find(control => control.id === id); return [row?.status || 'UNKNOWN',row?.metric || '']; }),run.residualScore,run.riskReduction,run.treatmentNote,run.rbac]);
+  return [headers,...rows].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+$('exportBtn').addEventListener('click', () => {
+  if (!runHistory.length) return;
+  try {
+    const url = URL.createObjectURL(new Blob([buildExperimentCSV()],{type:'text/csv;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'harborcart_risk_experiment.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url),15000);
+    $('exportStatus').textContent = 'EXPORTED / ' + runHistory.length + ' RECORDS';
+  } catch { $('exportStatus').textContent = 'Export unavailable in this browser.'; }
+});
+$('verifyBtn').addEventListener('click',restoreAndVerifyChain);
+$('dismissBreach').addEventListener('click', () => { $('breachAlert').hidden = true; });
+Object.entries(architecturePresets).forEach(([code,layers]) => $('preset' + code).addEventListener('click', () => {
+  if (operationBusy()) return;
+  $('defenseRules').checked = layers.rules;
+  $('defenseAssurance').checked = layers.assurance;
+  $('defenseHuman').checked = layers.human;
+  $('defenseRbac').checked = layers.rbac;
+  updateDefenses();
+  choose(current);
+}));
+defenseIds.forEach(id => $(id).addEventListener('change', () => {
+  if (operationBusy()) return;
+  updateDefenses();
+  choose(current);
+}));
+const viewTargets = {tabOverview:'twinPanel',tabSecurity:'pipelinePanel',tabRisk:'riskPanel',tabLab:'labPanel'};
+function focusView(tabId) {
+  if (benchmarkVisible) leaveBenchmark();
+  for (const [id,target] of Object.entries(viewTargets)) {
+    $(id).classList.toggle('active',id === tabId);
+    $(id).setAttribute('aria-pressed',String(id === tabId));
+    $(target).classList.toggle('view-focus',id === tabId && tabId !== 'tabOverview');
+  }
+  scrollPanel(viewTargets[tabId]);
+}
+Object.keys(viewTargets).forEach(id => $(id).addEventListener('click', () => focusView(id)));
+function renderScenarioList() {
+  $('scenarioList').innerHTML = scenarios.map(scenario => '<button class="scenario" data-id="' + escapeHTML(scenario.id) + '" aria-pressed="false"><span class="sid">' + escapeHTML(scenario.id) + '</span><span><span class="scenario-title">' + escapeHTML(scenario.short) + '</span><span class="scenario-detail">' + escapeHTML(scenario.detail) + '</span></span><i class="scenario-dot"></i></button>').join('');
+  [...$('scenarioList').children].forEach(button => { button.onclick = () => choose(button.dataset.id); });
+}
+buildMatrix();
+renderScenarioList();
+updateDefenses();
+choose('S1');
+renderBenchmark();
+syncControls();
+(async () => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(),15000);
+  try {
+    const response = await fetch('/api/scenarios',{cache:'no-store',signal:controller.signal});
+    const data = await response.json();
+    if (!response.ok || !Array.isArray(data?.scenarios)) throw new Error('Invalid scenario catalog');
+    const catalog = data.scenarios.filter(item => item && typeof item.id === 'string');
+    advertisedScenarioIds = new Set(catalog.map(item => item.id));
+    scenarios = scenarioFallbacks.map(fallback => {
+      const item = catalog.find(entry => entry.id === fallback.id);
+      return {...fallback,...(item ? {title:typeof item.title === 'string' ? item.title : fallback.title,subtitle:typeof item.subtitle === 'string' ? item.subtitle : fallback.subtitle,preview:['/assets/approved.png','/assets/tampered.png'].includes(item.preview) ? item.preview : fallback.preview} : {})};
+    });
+    $('apiStatus').textContent = scenarioFallbacks.every(s => advertisedScenarioIds.has(s.id)) ? 'API CONNECTED' : 'LEGACY SERVER';
+    $('apiStatus').className = 'badge ' + (advertisedScenarioIds.size >= 6 ? 'safe' : 'review');
+    choose(current);
+  } catch {
+    $('apiStatus').textContent = 'API OFFLINE';
+    $('apiStatus').className = 'badge review';
+    $('busyMsg').textContent = 'Local catalog ready. Start server.py to run tests.';
+  } finally {
+    clearTimeout(timeout);
+    catalogReady = true;
+    syncControls();
+  }
+  await refreshTelemetry();
+})();
+</script>
+</body>
+</html>
